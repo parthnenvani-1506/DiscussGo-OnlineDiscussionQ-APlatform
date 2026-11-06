@@ -20,18 +20,31 @@ class TagController extends Controller
     public function index(Request $request): View
     {
         $search = $request->query('q');
+        $sort = $request->query('sort', 'usage_desc');
 
         $query = Tag::query();
 
         if ($search) {
-            $query->where('name', 'LIKE', "%{$search}%")
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
                   ->orWhere('description', 'LIKE', "%{$search}%");
+            });
         }
 
-        $tags = $query->orderByDesc('usage_count')->paginate(25)->withQueryString();
+        if ($sort === 'usage_asc') {
+            $query->orderBy('usage_count');
+        } elseif ($sort === 'name_asc') {
+            $query->orderBy('name');
+        } elseif ($sort === 'name_desc') {
+            $query->orderByDesc('name');
+        } else {
+            $query->orderByDesc('usage_count');
+        }
+
+        $tags = $query->paginate(25)->withQueryString();
         $allTags = Tag::orderBy('name')->get();
 
-        return view('admin.tags.index', compact('tags', 'allTags', 'search'));
+        return view('admin.tags.index', compact('tags', 'allTags', 'search', 'sort'));
     }
 
     /**

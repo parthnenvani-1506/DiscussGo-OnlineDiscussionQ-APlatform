@@ -28,7 +28,13 @@ class ContactController extends Controller
 
         $messages = $query->latest()->paginate(20)->withQueryString();
 
-        return view('admin.contact.index', compact('messages', 'status'));
+        $counts = [
+            'all'    => ContactMessage::count(),
+            'unread' => ContactMessage::where('is_read', false)->count(),
+            'read'   => ContactMessage::where('is_read', true)->count(),
+        ];
+
+        return view('admin.contact.index', compact('messages', 'status', 'counts'));
     }
 
     /**

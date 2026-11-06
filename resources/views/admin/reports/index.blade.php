@@ -4,43 +4,47 @@
 
 @section('content')
 <!-- Page Header -->
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-    <div>
-        <h2 class="fw-bold mb-0" style="color: var(--admin-text-primary); font-size: 1.5rem; letter-spacing: -0.3px;">Moderation Queue</h2>
-        <p class="small text-muted mb-0 mt-1">Review user-flagged content for spam, toxicity, or community guidelines breaches</p>
-    </div>
-    <div class="d-flex align-items-center gap-2">
-        <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 shadow-none fw-medium d-inline-flex align-items-center">
-            <i class="bi bi-speedometer2 fs-6 me-2"></i>
-            <span>Dashboard</span>
-        </a>
-    </div>
+<div class="mb-4">
+    <h2 class="fw-bold mb-0" style="color: var(--admin-text-primary); font-size: 1.5rem; letter-spacing: -0.3px;">Moderation Queue</h2>
+    <p class="small text-muted mb-0 mt-1">Review user-flagged content for spam, toxicity, or community guidelines breaches</p>
 </div>
 
-<!-- Status Filter Tabs -->
-<div class="mb-4">
-    <div class="filter-tabs-group">
-        <a href="{{ route('admin.reports.index', ['status' => 'pending']) }}" class="filter-tab-item {{ $status === 'pending' ? 'active' : '' }} {{ ($counts['pending'] ?? 0) > 0 ? 'pending-alert' : '' }}">
-            <i class="bi bi-shield-exclamation tab-icon"></i>
-            <span>Pending Review</span>
-            <span class="tab-count">{{ $counts['pending'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('admin.reports.index', ['status' => 'resolved']) }}" class="filter-tab-item {{ $status === 'resolved' ? 'active' : '' }}">
-            <i class="bi bi-check-circle tab-icon"></i>
-            <span>Resolved</span>
-            <span class="tab-count">{{ $counts['resolved'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('admin.reports.index', ['status' => 'dismissed']) }}" class="filter-tab-item {{ $status === 'dismissed' ? 'active' : '' }}">
-            <i class="bi bi-slash-circle tab-icon"></i>
-            <span>Dismissed</span>
-            <span class="tab-count">{{ $counts['dismissed'] ?? 0 }}</span>
-        </a>
-        <a href="{{ route('admin.reports.index', ['status' => 'all']) }}" class="filter-tab-item {{ $status === 'all' ? 'active' : '' }}">
-            <i class="bi bi-collection tab-icon"></i>
-            <span>All Reports</span>
-            <span class="tab-count">{{ $counts['all'] ?? 0 }}</span>
-        </a>
-    </div>
+<!-- Status Filter Tabs (DiscussHub Brand Feed Capsule System) -->
+<div class="dg-feed-tabs-wrapper mb-4">
+    <ul class="nav nav-pills dg-feed-nav-pills gap-1 flex-nowrap">
+        <li class="nav-item">
+            <a class="nav-link dg-feed-tab {{ $status === 'pending' ? 'active' : '' }}" href="{{ route('admin.reports.index', ['status' => 'pending']) }}">
+                <span>Pending Review</span>
+                <span class="badge rounded-pill ms-2 {{ $status === 'pending' ? 'bg-white text-primary' : 'bg-secondary-subtle text-secondary' }}" style="font-size: 10.5px; padding: 2px 7px;">
+                    {{ $counts['pending'] ?? 0 }}
+                </span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link dg-feed-tab {{ $status === 'resolved' ? 'active' : '' }}" href="{{ route('admin.reports.index', ['status' => 'resolved']) }}">
+                <span>Resolved</span>
+                <span class="badge rounded-pill ms-2 {{ $status === 'resolved' ? 'bg-white text-primary' : 'bg-secondary-subtle text-secondary' }}" style="font-size: 10.5px; padding: 2px 7px;">
+                    {{ $counts['resolved'] ?? 0 }}
+                </span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link dg-feed-tab {{ $status === 'dismissed' ? 'active' : '' }}" href="{{ route('admin.reports.index', ['status' => 'dismissed']) }}">
+                <span>Dismissed</span>
+                <span class="badge rounded-pill ms-2 {{ $status === 'dismissed' ? 'bg-white text-primary' : 'bg-secondary-subtle text-secondary' }}" style="font-size: 10.5px; padding: 2px 7px;">
+                    {{ $counts['dismissed'] ?? 0 }}
+                </span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link dg-feed-tab {{ $status === 'all' ? 'active' : '' }}" href="{{ route('admin.reports.index', ['status' => 'all']) }}">
+                <span>All Reports</span>
+                <span class="badge rounded-pill ms-2 {{ $status === 'all' ? 'bg-white text-primary' : 'bg-secondary-subtle text-secondary' }}" style="font-size: 10.5px; padding: 2px 7px;">
+                    {{ $counts['all'] ?? 0 }}
+                </span>
+            </a>
+        </li>
+    </ul>
 </div>
 
 <!-- Reports Feed -->

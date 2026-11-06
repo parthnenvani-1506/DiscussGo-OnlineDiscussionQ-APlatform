@@ -25,7 +25,7 @@
 
     <!-- Custom Design System -->
     <link href="{{ asset('css/app.css') }}?v=5.2" rel="stylesheet">
-    <link href="{{ asset('css/admin.css') }}?v=2.6" rel="stylesheet">
+    <link href="{{ asset('css/admin.css') }}?v=3.7" rel="stylesheet">
 
     <!-- Prevent Flash of Uncollapsed Sidebar -->
     <script>
@@ -58,15 +58,12 @@
     <aside class="app-sidebar" id="appSidebar">
         <!-- Sidebar Brand -->
         <div class="sidebar-brand">
-            <a href="{{ route('admin.dashboard') }}" class="d-inline-flex align-items-center text-decoration-none">
+            <a href="{{ route('admin.dashboard') }}" class="d-inline-flex align-items-center justify-content-center text-decoration-none mx-auto">
                 <img src="{{ asset('logo.png') }}" alt="DiscussHub" class="sidebar-logo">
             </a>
             <div class="sidebar-logo-small" id="sidebarLogoSmall">
                 <img src="{{ asset('favicon.png') }}" alt="DiscussHub">
             </div>
-            <button type="button" id="sidebarCloseBtn" aria-label="Close Sidebar">
-                <i class="bi bi-x-lg"></i>
-            </button>
         </div>
 
         <!-- Sidebar Navigation -->
@@ -213,7 +210,7 @@
 
             <!-- Admin User Pill Dropdown -->
             <div class="dropdown">
-                <button class="dg-admin-user-pill border-0 btn" data-bs-toggle="dropdown" type="button" aria-expanded="false">
+                <button class="dg-admin-user-pill border-0 btn" data-bs-toggle="dropdown" type="button" aria-expanded="false" id="adminUserDropdownBtn">
                     <div class="dg-admin-avatar">
                         {{ strtoupper(substr(session('admin_name', 'Administrator'), 0, 1)) }}
                     </div>
@@ -221,18 +218,29 @@
                         <div class="name">{{ session('admin_name', 'Administrator') }}</div>
                         <div class="role">Platform Admin</div>
                     </div>
-                    <i class="bi bi-chevron-down text-muted small ms-1 d-none d-sm-inline"></i>
+                    <i class="bi bi-chevron-down dropdown-chevron ms-1"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2">
-                    <li><h6 class="dropdown-header">{{ session('admin_name', 'Administrator') }}</h6></li>
-                    <li><a class="dropdown-item small" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard</a></li>
-                    <li><a class="dropdown-item small" href="{{ route('home') }}" target="_blank"><i class="bi bi-box-arrow-up-right me-2 text-secondary"></i> View Live Site</a></li>
-                    <li><hr class="dropdown-divider"></li>
+                <ul class="dropdown-menu dropdown-menu-end dg-custom-dropdown-menu shadow-lg mt-2" aria-labelledby="adminUserDropdownBtn" style="min-width: 210px;">
+                    <li class="px-3 py-2 border-bottom mb-1">
+                        <div class="fw-bold small" style="color: var(--admin-text-primary);">{{ session('admin_name', 'Administrator') }}</div>
+                        <div class="text-muted" style="font-size: 11px;">Platform Admin</div>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
+                            <span class="d-flex align-items-center"><i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="{{ route('home') }}" target="_blank">
+                            <span class="d-flex align-items-center"><i class="bi bi-box-arrow-up-right me-2 text-secondary"></i> View Live Site</span>
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider my-1"></li>
                     <li>
                         <form action="{{ route('admin.logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="dropdown-item small text-danger">
-                                <i class="bi bi-box-arrow-right me-2"></i> Sign Out
+                            <button type="submit" class="dropdown-item text-danger border-0 w-100 text-start">
+                                <span class="d-flex align-items-center"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</span>
                             </button>
                         </form>
                     </li>
@@ -276,7 +284,6 @@
             const sidebarOverlay = document.getElementById('sidebarOverlay');
             const hamburgerBtn = document.getElementById('hamburgerBtn');
             const collapseBtn = document.getElementById('sidebarCollapseBtn');
-            const closeBtn = document.getElementById('sidebarCloseBtn');
 
             // Restore collapsed state
             if (localStorage.getItem('adminSidebarCollapsed') === '1' && appSidebar) {
@@ -293,15 +300,6 @@
                 });
             }
 
-            // Mobile Open Sidebar
-            if (hamburgerBtn && appSidebar && sidebarOverlay) {
-                hamburgerBtn.addEventListener('click', function() {
-                    appSidebar.classList.add('open');
-                    sidebarOverlay.classList.add('show');
-                    document.body.style.overflow = 'hidden';
-                });
-            }
-
             // Mobile Close Sidebar
             function closeMobileSidebar() {
                 if (appSidebar) appSidebar.classList.remove('open');
@@ -309,7 +307,20 @@
                 document.body.style.overflow = '';
             }
 
-            if (closeBtn) closeBtn.addEventListener('click', closeMobileSidebar);
+            // Mobile Open / Toggle Sidebar
+            if (hamburgerBtn && appSidebar && sidebarOverlay) {
+                hamburgerBtn.addEventListener('click', function() {
+                    const isOpen = appSidebar.classList.contains('open');
+                    if (isOpen) {
+                        closeMobileSidebar();
+                    } else {
+                        appSidebar.classList.add('open');
+                        sidebarOverlay.classList.add('show');
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            }
+
             if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeMobileSidebar);
         });
     </script>

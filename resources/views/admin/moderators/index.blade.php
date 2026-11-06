@@ -2,65 +2,106 @@
 @section('title', 'Moderator Management - DiscussHub Admin')
 
 @section('content')
-<div class="d-flex align-items-center justify-content-between mb-4">
-    <div>
-        <h2 class="fw-bold text-dark mb-1">Moderator Management</h2>
-        <p class="text-secondary small mb-0">Appoint and manage community moderators. Moderators can review flags and reports.</p>
-    </div>
+<!-- Page Header -->
+<div class="mb-4">
+    <h2 class="fw-bold mb-0" style="color: var(--admin-text-primary); font-size: 1.5rem; letter-spacing: -0.3px;">
+        Moderator Management
+    </h2>
+    <p class="small text-muted mb-0 mt-1">
+        Appoint and manage community moderators. Moderators can review flags, resolve reports, and enforce guidelines.
+    </p>
 </div>
 
 <div class="row g-4">
-    <!-- Current Moderators -->
+    <!-- Left: Current Moderators & Recent Actions -->
     <div class="col-lg-8">
-        <div class="dg-card p-4 mb-4">
-            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-shield-shaded text-warning me-2"></i> Current Moderators ({{ $moderators->count() }})</h5>
+        <!-- Current Active Moderators Card -->
+        <div class="dg-card overflow-hidden mb-4">
+            <div class="dash-card-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="dash-card-icon blue"><i class="bi bi-shield-shaded"></i></div>
+                    <h5 class="fw-bold mb-0" style="font-size: 15px; color: var(--admin-text-primary);">Active Moderators</h5>
+                </div>
+                <span class="badge bg-light text-secondary border rounded-pill px-3 py-1 fw-semibold">
+                    {{ $moderators->count() }} Total
+                </span>
+            </div>
+
             @if($moderators->isNotEmpty())
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle small mb-0">
-                        <thead class="table-light">
+                    <table class="table align-middle small mb-0 w-100">
+                        <thead>
                             <tr>
-                                <th>User</th>
-                                <th>Reputation</th>
-                                <th>Q / A</th>
-                                <th>Joined</th>
-                                <th class="text-end">Actions</th>
+                                <th class="ps-4" style="width: 38%;">Moderator</th>
+                                <th style="width: 18%;">Reputation</th>
+                                <th style="width: 18%;">Activity</th>
+                                <th style="width: 14%;">Joined</th>
+                                <th class="text-end pe-4" style="width: 12%;">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($moderators as $mod)
                                 <tr>
-                                    <td>
-                                        <div class="d-flex align-items-center gap-2">
+                                    <!-- Moderator Avatar & Username with Clean Spacing -->
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
                                             @if($mod->profile_image && $mod->profile_image !== 'default_profile.png')
-                                                <img src="{{ asset('profiles/' . $mod->profile_image) }}" class="rounded-circle object-fit-cover" width="30" height="30" alt="avatar">
+                                                <img src="{{ asset('profiles/' . $mod->profile_image) }}" class="rounded-circle object-fit-cover flex-shrink-0 me-3" width="32" height="32" alt="avatar" style="margin-right: 12px !important;">
                                             @else
-                                                <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center fw-bold" style="width:30px;height:30px;font-size:0.75rem;">
+                                                <div class="user-avatar-tiny flex-shrink-0 me-3" style="width: 32px; height: 32px; font-size: 13px; margin-right: 12px !important; background: linear-gradient(135deg, #2563eb, #4f46e5); color: #ffffff;">
                                                     {{ strtoupper(substr($mod->user_name, 0, 1)) }}
                                                 </div>
                                             @endif
-                                            <div>
-                                                <div class="fw-bold text-dark">{{ $mod->user_name }}</div>
-                                                <div class="text-muted" style="font-size:0.75rem;">{{ $mod->email }}</div>
+                                            <div class="min-w-0">
+                                                <a href="{{ route('admin.users.show', $mod) }}" class="fw-semibold text-truncate d-block text-decoration-none" style="color: var(--admin-text-primary); max-width: 160px;" title="{{ $mod->user_name }}">
+                                                    {{ $mod->user_name }}
+                                                </a>
+                                                <span class="text-muted text-truncate d-block" style="font-size: 11.5px; max-width: 160px;" title="{{ $mod->email }}">
+                                                    {{ $mod->email }}
+                                                </span>
                                             </div>
                                         </div>
                                     </td>
-                                    <td><span class="reputation-badge py-0 px-2 rep-badge-fmt"
-                                        data-rep="{{ $mod->reputation }}"
-                                        data-bs-toggle="tooltip"
-                                        data-bs-placement="top"
-                                        title="{{ number_format($mod->reputation) }} reputation points">
-                                        <i class="bi bi-stars"></i> <span class="rep-value">{{ $mod->reputation }}</span>
-                                    </span></td>
-                                    <td>{{ $mod->questions_count }} Q / {{ $mod->answers_count }} A</td>
-                                    <td class="text-muted">{{ $mod->created_at->format('M Y') }}</td>
-                                    <td class="text-end">
-                                        <form action="{{ route('admin.users.remove-moderator', $mod) }}" method="POST" class="d-inline"
-                                            onsubmit="return confirm('Remove moderator role from {{ $mod->user_name }}?');">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="bi bi-person-dash me-1"></i> Remove Role
-                                            </button>
-                                        </form>
+
+                                    <!-- Reputation Badge -->
+                                    <td>
+                                        <span class="reputation-badge rep-badge-fmt"
+                                              data-rep="{{ $mod->reputation }}"
+                                              data-bs-toggle="tooltip"
+                                              data-bs-placement="top"
+                                              title="{{ number_format($mod->reputation) }} reputation points">
+                                            <i class="bi bi-stars"></i> <span class="rep-value">{{ $mod->reputation }}</span>
+                                        </span>
+                                    </td>
+
+                                    <!-- Q / A Activity -->
+                                    <td>
+                                        <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1 fw-medium" style="font-size: 11px;">
+                                            {{ $mod->questions_count }} Qs · {{ $mod->answers_count }} As
+                                        </span>
+                                    </td>
+
+                                    <!-- Joined Date -->
+                                    <td>
+                                        <span class="text-muted" style="font-size: 12px;">
+                                            {{ $mod->created_at->format('M Y') }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td class="text-end pe-4">
+                                        <div class="d-inline-flex align-items-center gap-1.5">
+                                            <a href="{{ route('admin.users.show', $mod) }}" class="action-btn-sm" title="View Profile">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <form action="{{ route('admin.users.remove-moderator', $mod) }}" method="POST" class="d-inline"
+                                                onsubmit="return confirm('Remove moderator role from {{ $mod->user_name }}?');">
+                                                @csrf
+                                                <button type="submit" class="action-btn-sm border-0 bg-transparent" style="color: var(--admin-danger);" title="Remove Moderator Role">
+                                                    <i class="bi bi-shield-x"></i>
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
@@ -68,72 +109,161 @@
                     </table>
                 </div>
             @else
-                <div class="text-center py-4 text-muted small">
-                    <i class="bi bi-shield-shaded fs-3 d-block mb-2"></i>
-                    No moderators appointed yet. Appoint users from the Users management page.
+                <div class="text-center py-5 text-muted">
+                    <div class="stat-icon-wrap blue mx-auto mb-3" style="width: 52px; height: 52px; font-size: 24px; border-radius: 50%;">
+                        <i class="bi bi-shield-shaded"></i>
+                    </div>
+                    <h6 class="fw-bold mb-1" style="color: var(--admin-text-primary);">No Moderators Appointed</h6>
+                    <p class="small text-muted mb-0">Appoint trusted users from the User Management page to grant moderator capabilities.</p>
                 </div>
             @endif
         </div>
 
-        <!-- Recent Moderation Actions -->
-        <div class="dg-card p-4">
-            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history text-primary me-2"></i> Recent Moderation Actions</h5>
+        <!-- Recent Moderation Activity Card -->
+        <div class="dg-card overflow-hidden">
+            <div class="dash-card-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="dash-card-icon indigo"><i class="bi bi-clock-history"></i></div>
+                    <h5 class="fw-bold mb-0" style="font-size: 15px; color: var(--admin-text-primary);">Recent Moderation Activity</h5>
+                </div>
+                <span class="badge bg-light text-secondary border rounded-pill px-3 py-1 fw-semibold">
+                    {{ $recentActions->count() }} Recorded
+                </span>
+            </div>
+
             @if($recentActions->isNotEmpty())
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle small mb-0">
-                        <thead class="table-light">
+                    <table class="table align-middle small mb-0 w-100">
+                        <thead>
                             <tr>
-                                <th>Moderator</th>
-                                <th>Action</th>
-                                <th>Target</th>
-                                <th>Reason</th>
-                                <th>Time</th>
+                                <th class="ps-4" style="width: 25%;">Moderator</th>
+                                <th style="width: 20%;">Action</th>
+                                <th style="width: 18%;">Target</th>
+                                <th style="width: 23%;">Reason</th>
+                                <th class="text-end pe-4" style="width: 14%;">Time</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($recentActions as $action)
+                                @php
+                                    $actionClass = match($action->action_type) {
+                                        'remove_question', 'remove_answer', 'delete_post' => 'bg-danger-subtle text-danger border-danger-subtle',
+                                        'warn_user' => 'bg-warning-subtle text-warning-emphasis border-warning-subtle',
+                                        'suspend_user' => 'bg-danger-subtle text-danger border-danger-subtle',
+                                        'dismiss_report' => 'bg-secondary-subtle text-secondary border-secondary-subtle',
+                                        default => 'bg-light text-secondary border',
+                                    };
+                                @endphp
                                 <tr>
-                                    <td class="fw-semibold">{{ $action->moderator->user_name ?? 'Unknown' }}</td>
+                                    <!-- Moderator -->
+                                    <td class="ps-4">
+                                        @if($action->moderator)
+                                            <a href="{{ route('admin.users.show', $action->moderator) }}" class="fw-semibold text-decoration-none text-truncate d-block" style="color: var(--admin-text-primary); max-width: 150px;" title="{{ $action->moderator->user_name }}">
+                                                {{ $action->moderator->user_name }}
+                                            </a>
+                                        @else
+                                            <span class="text-muted fst-italic">System / Unknown</span>
+                                        @endif
+                                    </td>
+
+                                    <!-- Action Type Badge -->
                                     <td>
-                                        <span class="badge bg-light text-dark border">
+                                        <span class="badge border rounded-pill px-2.5 py-1 fw-medium {{ $actionClass }}" style="font-size: 10.5px;">
                                             {{ ucwords(str_replace('_', ' ', $action->action_type)) }}
                                         </span>
                                     </td>
-                                    <td>{{ ucfirst($action->target_type ?? '-') }} #{{ $action->target_id ?? '-' }}</td>
-                                    <td class="text-truncate text-secondary" style="max-width:200px;">{{ $action->reason }}</td>
-                                    <td class="text-muted">{{ $action->created_at->diffForHumans() }}</td>
+
+                                    <!-- Target -->
+                                    <td>
+                                        <span class="badge bg-light text-secondary border font-monospace px-2 py-0.5" style="font-size: 10.5px;">
+                                            {{ ucfirst($action->target_type ?? 'Entity') }} #{{ $action->target_id ?? '—' }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Reason -->
+                                    <td>
+                                        <span class="text-secondary text-truncate d-block" style="max-width: 180px; font-size: 12px;" title="{{ $action->reason }}">
+                                            {{ $action->reason ?: '—' }}
+                                        </span>
+                                    </td>
+
+                                    <!-- Time -->
+                                    <td class="text-end pe-4">
+                                        <span class="text-muted" style="font-size: 11.5px;">
+                                            {{ $action->created_at->diffForHumans() }}
+                                        </span>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 </div>
             @else
-                <p class="text-muted small text-center py-3 mb-0">No moderation actions recorded yet.</p>
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-clock-history fs-3 d-block mb-2 opacity-50"></i>
+                    <p class="small mb-0">No moderation actions recorded yet.</p>
+                </div>
             @endif
         </div>
     </div>
 
-    <!-- Appoint New Moderator -->
+    <!-- Right: Appoint Moderator & Permissions Card -->
     <div class="col-lg-4">
-        <div class="dg-card p-4 sticky-top" style="top:80px;">
-            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-person-plus text-success me-2"></i> Appoint Moderator</h5>
-            <p class="text-secondary small mb-3">Go to the Users page, find a trusted user and click "Appoint as Moderator".</p>
-            <a href="{{ route('admin.users.index') }}" class="btn btn-primary rounded-pill px-4 w-100">
-                <i class="bi bi-people me-2"></i> Browse Users
+        <div class="dg-card p-4 sticky-top" style="top: 24px;">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="dash-card-icon blue"><i class="bi bi-person-plus-fill"></i></div>
+                <h5 class="fw-bold mb-0" style="font-size: 15px; color: var(--admin-text-primary);">Appoint Moderator</h5>
+            </div>
+            <p class="text-secondary small mb-3">Promote trusted community members to help manage reports, flags, and questions.</p>
+
+            <a href="{{ route('admin.users.index') }}" class="btn btn-primary rounded-pill px-4 w-100 shadow-sm fw-semibold d-inline-flex align-items-center justify-content-center">
+                <i class="bi bi-people me-2"></i>
+                <span>Browse Users</span>
             </a>
 
-            <hr class="my-4">
+            <hr class="my-3.5" style="border-color: var(--admin-border); opacity: 0.6;">
 
-            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-info-circle text-primary me-2"></i> Moderator Permissions</h6>
-            <ul class="list-unstyled small text-secondary d-flex flex-column gap-1">
-                <li><i class="bi bi-check2 text-success me-2"></i> Review AI flagged content</li>
-                <li><i class="bi bi-check2 text-success me-2"></i> Remove questions and answers</li>
-                <li><i class="bi bi-check2 text-success me-2"></i> Warn users</li>
-                <li><i class="bi bi-check2 text-success me-2"></i> Temporarily suspend users</li>
-                <li><i class="bi bi-check2 text-success me-2"></i> Review user reports</li>
-                <li><i class="bi bi-x text-danger me-2"></i> Cannot access analytics</li>
-                <li><i class="bi bi-x text-danger me-2"></i> Cannot delete users permanently</li>
-                <li><i class="bi bi-x text-danger me-2"></i> Cannot manage categories/tags/badges</li>
+            <!-- Role Permissions Checklist -->
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <div class="dash-card-icon indigo" style="width: 28px; height: 28px; font-size: 13px; border-radius: 7px;">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h6 class="fw-bold mb-0" style="font-size: 13.5px; color: var(--admin-text-primary);">Role Capabilities</h6>
+            </div>
+
+            <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
+                <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-0.5"></i>
+                    <span>Review AI moderation & queue flags</span>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-0.5"></i>
+                    <span>Remove inappropriate questions & answers</span>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-0.5"></i>
+                    <span>Issue formal warnings to users</span>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-0.5"></i>
+                    <span>Temporarily suspend problematic users</span>
+                </li>
+                <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-0.5"></i>
+                    <span>Review and resolve community reports</span>
+                </li>
+                <li class="d-flex align-items-start gap-2 text-muted">
+                    <i class="bi bi-x-circle-fill text-danger flex-shrink-0 mt-0.5"></i>
+                    <span>Cannot permanently delete user accounts</span>
+                </li>
+                <li class="d-flex align-items-start gap-2 text-muted">
+                    <i class="bi bi-x-circle-fill text-danger flex-shrink-0 mt-0.5"></i>
+                    <span>Cannot access platform analytics</span>
+                </li>
+                <li class="d-flex align-items-start gap-2 text-muted">
+                    <i class="bi bi-x-circle-fill text-danger flex-shrink-0 mt-0.5"></i>
+                    <span>Cannot configure categories, tags, or badges</span>
+                </li>
             </ul>
         </div>
     </div>

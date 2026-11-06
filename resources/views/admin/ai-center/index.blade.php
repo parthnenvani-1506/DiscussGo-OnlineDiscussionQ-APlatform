@@ -23,11 +23,6 @@
                 <span>Engine Status: Active (Built-in)</span>
             </span>
         @endif
-
-        <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3 py-1 shadow-none fw-medium d-inline-flex align-items-center">
-            <i class="bi bi-speedometer2 fs-6 me-2"></i>
-            <span>Dashboard</span>
-        </a>
     </div>
 </div>
 

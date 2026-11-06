@@ -17,12 +17,28 @@ class BadgeController extends Controller
         protected BadgeService $badgeService
     ) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
-        $badges         = Badge::withCount('users')->orderBy('tier')->orderBy('name')->get();
+        $search = $request->query('q');
+        $tier = $request->query('tier');
+
+        $query = Badge::withCount('users');
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('description', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($tier && in_array($tier, ['bronze', 'silver', 'gold'])) {
+            $query->where('tier', $tier);
+        }
+
+        $badges         = $query->orderBy('tier')->orderBy('name')->get();
         $conditionTypes = BadgeService::CONDITION_TYPES;
 
-        return view('admin.badges.index', compact('badges', 'conditionTypes'));
+        return view('admin.badges.index', compact('badges', 'conditionTypes', 'search', 'tier'));
     }
 
     public function store(Request $request): RedirectResponse

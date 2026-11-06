@@ -13,10 +13,33 @@ use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $categories = Category::withCount('questions')->orderByDesc('questions_count')->get();
-        return view('admin.categories.index', compact('categories'));
+        $search = $request->query('q');
+        $sort = $request->query('sort', 'discussions_desc');
+
+        $query = Category::withCount('questions');
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('slug', 'LIKE', "%{$search}%")
+                  ->orWhere('description', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($sort === 'discussions_asc') {
+            $query->orderBy('questions_count');
+        } elseif ($sort === 'name_asc') {
+            $query->orderBy('name');
+        } elseif ($sort === 'name_desc') {
+            $query->orderByDesc('name');
+        } else {
+            $query->orderByDesc('questions_count');
+        }
+
+        $categories = $query->get();
+        return view('admin.categories.index', compact('categories', 'search', 'sort'));
     }
 
     public function create(): View
