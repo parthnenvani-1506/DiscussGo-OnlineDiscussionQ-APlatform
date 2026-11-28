@@ -52,7 +52,8 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2">
                         <li><h6 class="dropdown-header">{{ auth()->user()->user_name }}</h6></li>
-                        <li><a class="dropdown-item small" href="{{ route('profile.show') }}"><i class="bi bi-person me-2"></i> My Profile</a></li>
+                        <li><a class="dropdown-item small" href="{{ route('moderator.profile.index') }}"><i class="bi bi-person-gear me-2 text-warning"></i> Moderator Profile</a></li>
+                        <li><a class="dropdown-item small" href="{{ route('profile.show') }}" target="_blank"><i class="bi bi-person me-2 text-secondary"></i> View Public Profile</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <form action="{{ route('logout') }}" method="POST">
@@ -90,6 +91,11 @@
                     <div class="small fw-bold text-muted text-uppercase mt-3 mb-2 px-2" style="font-size: 0.7rem;">My Activity</div>
                     <a href="{{ route('moderator.history') }}" class="admin-nav-link {{ request()->routeIs('moderator.history') ? 'active' : '' }}">
                         <i class="bi bi-clock-history"></i> Action History
+                    </a>
+
+                    <div class="small fw-bold text-muted text-uppercase mt-3 mb-2 px-2" style="font-size: 0.7rem;">Account & Profile</div>
+                    <a href="{{ route('moderator.profile.index') }}" class="admin-nav-link {{ request()->routeIs('moderator.profile.*') ? 'active' : '' }}">
+                        <i class="bi bi-person-badge text-warning"></i> My Profile
                     </a>
                 </div>
             </div>

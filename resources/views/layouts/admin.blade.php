@@ -24,8 +24,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Custom Design System -->
-    <link href="{{ asset('css/app.css') }}?v=5.2" rel="stylesheet">
-    <link href="{{ asset('css/admin.css') }}?v=3.7" rel="stylesheet">
+    <link href="{{ asset('css/app.css') }}?v=5.3" rel="stylesheet">
+    <link href="{{ asset('css/admin.css') }}?v=4.3" rel="stylesheet">
 
     <!-- Prevent Flash of Uncollapsed Sidebar -->
     <script>
@@ -169,6 +169,12 @@
                     <span class="nav-text">Reputation Points</span>
                 </a>
             </li>
+            <li class="nav-item">
+                <a href="{{ route('admin.profile.index') }}" class="admin-nav-link {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}" data-tooltip="Admin Profile">
+                    <span class="nav-icon"><i class="bi bi-person-gear"></i></span>
+                    <span class="nav-text">Admin Profile</span>
+                </a>
+            </li>
         </ul>
 
         <!-- Sidebar Footer -->
@@ -187,60 +193,65 @@
     </aside>
 
     <!-- Floating Top Navbar -->
-    <nav class="app-navbar">
-        <div class="d-flex align-items-center">
-            <button class="hamburger-btn" id="hamburgerBtn" type="button" aria-label="Open Sidebar">
+    <nav class="app-navbar" id="appNavbar">
+        <div class="navbar-brand-wrap d-flex align-items-center min-w-0" style="min-width: 0; flex: 1 1 0%; overflow: hidden;">
+            <button class="hamburger-btn" id="hamburgerBtn" type="button" aria-label="Open Sidebar" style="flex-shrink: 0;">
                 <i class="bi bi-list"></i>
             </button>
-            <h1 class="navbar-page-title mb-0">
-                @php
-                    $rawTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES, 'UTF-8');
-                    $displayTitle = explode(' - ', $rawTitle)[0] ?? 'Admin Console';
-                    if (empty($displayTitle)) $displayTitle = 'Admin Dashboard';
-                @endphp
+            @php
+                $rawTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES, 'UTF-8');
+                $displayTitle = explode(' - ', $rawTitle)[0] ?? 'Admin Console';
+                if (empty($displayTitle)) $displayTitle = 'Admin Dashboard';
+            @endphp
+            <h1 class="navbar-page-title mb-0 text-truncate" title="{{ $displayTitle }}" style="display: block; flex: 1 1 0%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                 {{ $displayTitle }}
             </h1>
         </div>
 
-        <div class="navbar-actions">
+        <div class="navbar-actions" style="flex-shrink: 0;">
             <!-- Theme Toggle -->
-            <button class="dg-nav-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme" type="button">
+            <button class="dg-nav-icon-btn" id="theme-toggle-btn" title="Toggle Light/Dark Theme" type="button" style="flex-shrink: 0;">
                 <i id="theme-toggle-icon" class="bi bi-moon-stars-fill fs-5"></i>
             </button>
 
             <!-- Admin User Pill Dropdown -->
-            <div class="dropdown">
-                <button class="dg-admin-user-pill border-0 btn" data-bs-toggle="dropdown" type="button" aria-expanded="false" id="adminUserDropdownBtn">
+            <div class="dropdown" style="flex-shrink: 0;">
+                <button class="dg-admin-user-pill border-0 btn" data-bs-toggle="dropdown" type="button" aria-expanded="false" id="adminUserDropdownBtn" style="flex-shrink: 0; min-width: 0;">
                     <div class="dg-admin-avatar">
                         {{ strtoupper(substr(session('admin_name', 'Administrator'), 0, 1)) }}
                     </div>
-                    <div class="dg-admin-info">
-                        <div class="name">{{ session('admin_name', 'Administrator') }}</div>
-                        <div class="role">Platform Admin</div>
+                    <div class="dg-admin-info" style="min-width: 0; overflow: hidden;">
+                        <div class="name text-truncate" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px;" title="{{ session('admin_name', 'Administrator') }}">{{ session('admin_name', 'Administrator') }}</div>
+                        <div class="role text-truncate" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 110px;">Platform Admin</div>
                     </div>
                     <i class="bi bi-chevron-down dropdown-chevron ms-1"></i>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end dg-custom-dropdown-menu shadow-lg mt-2" aria-labelledby="adminUserDropdownBtn" style="min-width: 210px;">
-                    <li class="px-3 py-2 border-bottom mb-1">
-                        <div class="fw-bold small" style="color: var(--admin-text-primary);">{{ session('admin_name', 'Administrator') }}</div>
-                        <div class="text-muted" style="font-size: 11px;">Platform Admin</div>
+                <ul class="dropdown-menu dropdown-menu-end dg-custom-dropdown-menu shadow-lg mt-2" aria-labelledby="adminUserDropdownBtn" style="min-width: 210px; max-width: 280px;">
+                    <li class="px-3 py-2 border-bottom mb-1" style="min-width: 0; overflow: hidden;">
+                        <div class="fw-bold small text-truncate" style="color: var(--admin-text-primary); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ session('admin_name', 'Administrator') }}">{{ session('admin_name', 'Administrator') }}</div>
+                        <div class="text-muted text-truncate" style="font-size: 11px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Platform Admin</div>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('admin.dashboard') }}">
-                            <span class="d-flex align-items-center"><i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard</span>
+                        <a class="dropdown-item text-truncate {{ request()->routeIs('admin.profile.*') ? 'active' : '' }}" href="{{ route('admin.profile.index') }}">
+                            <span class="d-flex align-items-center text-truncate min-w-0"><i class="bi bi-person-gear me-2 text-primary flex-shrink-0"></i> <span class="text-truncate">Account Profile</span></span>
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('home') }}" target="_blank">
-                            <span class="d-flex align-items-center"><i class="bi bi-box-arrow-up-right me-2 text-secondary"></i> View Live Site</span>
+                        <a class="dropdown-item text-truncate" href="{{ route('admin.dashboard') }}">
+                            <span class="d-flex align-items-center text-truncate min-w-0"><i class="bi bi-speedometer2 me-2 text-primary flex-shrink-0"></i> <span class="text-truncate">Dashboard</span></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item text-truncate" href="{{ route('home') }}" target="_blank">
+                            <span class="d-flex align-items-center text-truncate min-w-0"><i class="bi bi-box-arrow-up-right me-2 text-secondary flex-shrink-0"></i> <span class="text-truncate">View Live Site</span></span>
                         </a>
                     </li>
                     <li><hr class="dropdown-divider my-1"></li>
                     <li>
                         <form action="{{ route('admin.logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="dropdown-item text-danger border-0 w-100 text-start">
-                                <span class="d-flex align-items-center"><i class="bi bi-box-arrow-right me-2"></i> Sign Out</span>
+                            <button type="submit" class="dropdown-item text-danger border-0 w-100 text-start text-truncate">
+                                <span class="d-flex align-items-center text-truncate min-w-0"><i class="bi bi-box-arrow-right me-2 flex-shrink-0"></i> <span class="text-truncate">Sign Out</span></span>
                             </button>
                         </form>
                     </li>

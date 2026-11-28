@@ -9,16 +9,6 @@
         <h2 class="fw-bold mb-0" style="color: var(--admin-text-primary); font-size: 1.5rem; letter-spacing: -0.3px;">System Dashboard</h2>
         <p class="small text-muted mb-0 mt-1">Real-time telemetry, platform health, and content moderation status</p>
     </div>
-    <div class="d-flex align-items-center gap-2">
-        <a href="{{ route('admin.ai-center.index') }}" class="btn btn-sm btn-primary text-white rounded-pill px-3 py-1 shadow-none fw-medium d-inline-flex align-items-center">
-            <i class="bi bi-cpu fs-6 me-2"></i>
-            <span>AI Center</span>
-        </a>
-        <a href="{{ route('admin.reports.index') }}" class="btn btn-sm {{ $kpis['pending_reports'] > 0 ? 'btn-danger' : 'btn-outline-danger' }} rounded-pill px-3 py-1 shadow-none fw-medium d-inline-flex align-items-center">
-            <i class="bi bi-flag fs-6 me-2"></i>
-            <span>Reports ({{ $kpis['pending_reports'] }})</span>
-        </a>
-    </div>
 </div>
 
 <!-- KPI Stat Cards Grid (Sopan Style with DiscussHub Palette) -->

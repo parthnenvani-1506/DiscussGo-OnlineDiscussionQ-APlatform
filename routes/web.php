@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\QuestionController as AdminQuestionController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\TagController as AdminTagController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\AIController;
 use App\Http\Controllers\AnswerController;
 use App\Http\Controllers\AuthController;
@@ -34,6 +35,7 @@ use App\Http\Controllers\VoteController;
 use App\Http\Controllers\Moderator\DashboardController as ModDashboardController;
 use App\Http\Controllers\Moderator\QueueController as ModQueueController;
 use App\Http\Controllers\Moderator\ActionController as ModActionController;
+use App\Http\Controllers\Moderator\ProfileController as ModProfileController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -135,6 +137,11 @@ Route::prefix('moderator')->name('moderator.')->middleware(['auth', 'moderator']
     Route::get('/report-queue',             [ModQueueController::class, 'reportQueue'])->name('report-queue');
     Route::get('/history',                  [ModQueueController::class, 'history'])->name('history');
 
+    // Moderator Profile & Settings
+    Route::get('/profile',                  [ModProfileController::class, 'index'])->name('profile.index');
+    Route::put('/profile',                  [ModProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password',         [ModProfileController::class, 'updatePassword'])->name('profile.password');
+
     Route::post('/remove-question/{question}', [ModActionController::class, 'removeQuestion'])->name('remove-question');
     Route::post('/remove-answer/{answer}',     [ModActionController::class, 'removeAnswer'])->name('remove-answer');
     Route::post('/warn-user/{user}',           [ModActionController::class, 'warnUser'])->name('warn-user');
@@ -220,6 +227,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Reputation Settings
         Route::get('/reputation-settings', [\App\Http\Controllers\Admin\ReputationSettingsController::class, 'index'])->name('reputation-settings.index');
         Route::post('/reputation-settings', [\App\Http\Controllers\Admin\ReputationSettingsController::class, 'update'])->name('reputation-settings.update');
+
+        // Admin Profile & Security Settings
+        Route::get('/profile', [AdminProfileController::class, 'index'])->name('profile.index');
+        Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
 
         // Audit Logs & Analytics
         Route::get('/audit-logs', [AdminAuditLogController::class, 'index'])->name('audit-logs.index');
