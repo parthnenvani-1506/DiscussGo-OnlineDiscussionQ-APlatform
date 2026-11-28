@@ -2,24 +2,19 @@
 
 @section('title', 'Enter Verification Code - DiscussHub')
 
-@section('content')
-
-{{-- Header --}}
-<div class="mb-4 text-center">
-    <div class="auth-otp-icon mx-auto mb-3 auth-otp-icon--amber">
-        <i class="bi bi-envelope-check-fill"></i>
-    </div>
-    <h3 class="fw-bold text-dark mb-1">Check your email</h3>
-    <p class="text-secondary small mb-0">
-        We sent a <strong>6-digit code</strong> to
+@section('auth_header')
+    <h2>Check Your Email</h2>
+    <p>
+        We sent a 6-digit code to
         @if(session('password_reset_email'))
-            <strong class="text-dark">{{ \App\Http\Controllers\PasswordResetController::maskEmailStatic(session('password_reset_email')) }}</strong>
+            <strong>{{ \App\Http\Controllers\PasswordResetController::maskEmailStatic(session('password_reset_email')) }}</strong>
         @else
             your email address
         @endif
-        . Enter it below to continue.
     </p>
-</div>
+@endsection
+
+@section('content')
 
 {{-- OTP Form --}}
 <form action="{{ route('password.verify-otp.submit') }}" method="POST" id="otp-form" novalidate>

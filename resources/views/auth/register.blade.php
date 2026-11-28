@@ -1,69 +1,118 @@
 @extends('layouts.auth')
 
 @section('title', 'Create Account - DiscussHub')
+@section('auth_max_width', '480px')
+
+@section('auth_header')
+    <h2>Join DiscussHub</h2>
+    <p>Create your account to ask questions &amp; share knowledge</p>
+    <div class="sopan-header-badge">
+        <i class="bi bi-stars"></i>
+        <span>+10 Reputation Points on Signup</span>
+    </div>
+@endsection
 
 @section('content')
-<div class="mb-4 text-center">
-    <h3 class="fw-bold text-dark">Join DiscussHub</h3>
-    <p class="text-secondary small">Get +10 reputation points instantly and access smart Q&A</p>
-</div>
-
 <form action="{{ route('register.post') }}" method="POST">
     @csrf
 
-    <div class="mb-3">
-        <label for="user_name" class="form-label small fw-semibold">Username</label>
-        <div class="input-group">
-            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-person"></i></span>
-            <input type="text" class="form-control form-control-dg border-start-0 ps-0 @error('user_name') is-invalid @enderror" id="user_name" name="user_name" value="{{ old('user_name') }}" required autofocus placeholder="developer_name">
-        </div>
+    <div class="sopan-form-group">
+        <label class="sopan-form-label" for="user_name">
+            <i class="bi bi-person-fill"></i> Username
+        </label>
+        <input type="text"
+               class="sopan-form-control @error('user_name') is-invalid @enderror"
+               id="user_name"
+               name="user_name"
+               value="{{ old('user_name') }}"
+               required
+               autofocus
+               autocomplete="username"
+               placeholder="developer_name">
         @error('user_name')
-            <div class="text-danger small mt-1">{{ $message }}</div>
+            <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ $message }}</div>
         @enderror
     </div>
 
-    <div class="mb-3">
-        <label for="email" class="form-label small fw-semibold">Email address</label>
-        <div class="input-group">
-            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
-            <input type="email" class="form-control form-control-dg border-start-0 ps-0 @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" required placeholder="name@example.com">
-        </div>
+    <div class="sopan-form-group">
+        <label class="sopan-form-label" for="email">
+            <i class="bi bi-envelope-fill"></i> Email Address
+        </label>
+        <input type="email"
+               class="sopan-form-control @error('email') is-invalid @enderror"
+               id="email"
+               name="email"
+               value="{{ old('email') }}"
+               required
+               autocomplete="email"
+               placeholder="Enter your email">
         @error('email')
-            <div class="text-danger small mt-1">{{ $message }}</div>
+            <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ $message }}</div>
         @enderror
     </div>
 
-    <div class="mb-3">
-        <label for="city" class="form-label small fw-semibold">City (Optional)</label>
-        <div class="input-group">
-            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-geo-alt"></i></span>
-            <input type="text" class="form-control form-control-dg border-start-0 ps-0 @error('city') is-invalid @enderror" id="city" name="city" value="{{ old('city') }}" placeholder="Ahmedabad, India">
-        </div>
+    <div class="sopan-form-group">
+        <label class="sopan-form-label" for="city">
+            <i class="bi bi-geo-alt-fill"></i> City <span class="fw-normal ms-1" style="color: var(--text-muted);">(Optional)</span>
+        </label>
+        <input type="text"
+               class="sopan-form-control @error('city') is-invalid @enderror"
+               id="city"
+               name="city"
+               value="{{ old('city') }}"
+               placeholder="Ahmedabad, India">
         @error('city')
-            <div class="text-danger small mt-1">{{ $message }}</div>
+            <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ $message }}</div>
         @enderror
     </div>
 
-    <div class="row g-2 mb-4">
+    <div class="row g-3 mb-4">
         <div class="col-sm-6">
-            <label for="password" class="form-label small fw-semibold">Password</label>
-            <input type="password" class="form-control form-control-dg @error('password') is-invalid @enderror" id="password" name="password" required placeholder="Min 6 chars">
+            <label class="sopan-form-label" for="password">
+                <i class="bi bi-lock-fill"></i> Password
+            </label>
+            <div class="sopan-password-wrapper">
+                <input type="password"
+                       class="sopan-form-control @error('password') is-invalid @enderror"
+                       id="password"
+                       name="password"
+                       required
+                       autocomplete="new-password"
+                       placeholder="Min 6 chars">
+                <button type="button" class="sopan-password-toggle" data-toggle-password="password" tabindex="-1" aria-label="Toggle password visibility">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
             @error('password')
-                <div class="text-danger small mt-1">{{ $message }}</div>
+                <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle me-1"></i>{{ $message }}</div>
             @enderror
         </div>
+
         <div class="col-sm-6">
-            <label for="password_confirmation" class="form-label small fw-semibold">Confirm Password</label>
-            <input type="password" class="form-control form-control-dg" id="password_confirmation" name="password_confirmation" required placeholder="Repeat password">
+            <label class="sopan-form-label" for="password_confirmation">
+                <i class="bi bi-shield-check"></i> Confirm
+            </label>
+            <div class="sopan-password-wrapper">
+                <input type="password"
+                       class="sopan-form-control"
+                       id="password_confirmation"
+                       name="password_confirmation"
+                       required
+                       autocomplete="new-password"
+                       placeholder="Re-enter">
+                <button type="button" class="sopan-password-toggle" data-toggle-password="password_confirmation" tabindex="-1" aria-label="Toggle confirm password visibility">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
         </div>
     </div>
 
-    <button type="submit" class="dg-btn-cta border-0 w-100 py-2 fw-semibold mb-3 text-white justify-content-center">
-        <i class="bi bi-person-plus me-1"></i> Register & Get 10 Pts
+    <button type="submit" class="sopan-btn-primary">
+        <i class="bi bi-person-plus-fill"></i> Register &amp; Get 10 Pts
     </button>
-
-    <div class="text-center small text-secondary">
-        Already have an account? <a href="{{ route('login') }}" class="fw-semibold text-primary">Sign in</a>
-    </div>
 </form>
+
+<div class="sopan-auth-footer-links">
+    Already have an account? <a href="{{ route('login') }}">Sign in</a>
+</div>
 @endsection

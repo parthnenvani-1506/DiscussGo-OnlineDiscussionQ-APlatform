@@ -2,18 +2,12 @@
 
 @section('title', 'Set New Password - DiscussHub')
 
-@section('content')
+@section('auth_header')
+    <h2>Set a New Password</h2>
+    <p>Identity verified. Choose a strong password for your account</p>
+@endsection
 
-{{-- Header --}}
-<div class="mb-4 text-center">
-    <div class="auth-otp-icon mx-auto mb-3 auth-otp-icon--green">
-        <i class="bi bi-key-fill"></i>
-    </div>
-    <h3 class="fw-bold text-dark mb-1">Set a new password</h3>
-    <p class="text-secondary small mb-0">
-        Your identity has been verified. Choose a strong password for your account.
-    </p>
-</div>
+@section('content')
 
 {{-- Form --}}
 <form action="{{ route('password.reset.submit') }}" method="POST" novalidate>
