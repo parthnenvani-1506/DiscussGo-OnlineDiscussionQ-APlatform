@@ -6,26 +6,26 @@
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="mb-4">
-            <h2 class="fw-bold text-dark mb-1">Account Settings</h2>
-            <p class="text-secondary small">Manage your public developer profile and personal details</p>
+            <h2 class="fw-bold mb-1" style="color: var(--text-primary);">Account Settings</h2>
+            <p class="small" style="color: var(--text-secondary);">Manage your public developer profile and personal details</p>
         </div>
 
-        <div class="dg-card p-4">
+        <div class="dg-card p-3 p-md-4">
             <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
                 <!-- Current Avatar Preview & Upload -->
-                <div class="d-flex align-items-center gap-4 mb-4 pb-3 border-bottom">
+                <div class="d-flex flex-column flex-sm-row align-items-center gap-3 gap-sm-4 mb-4 pb-3 border-bottom text-center text-sm-start">
                     @if($user->profile_image)
-                        <img src="{{ asset('profiles/' . $user->profile_image) }}" class="rounded-circle object-fit-cover" width="80" height="80" alt="avatar">
+                        <img src="{{ asset('profiles/' . $user->profile_image) }}" class="rounded-circle object-fit-cover flex-shrink-0" width="80" height="80" alt="avatar">
                     @else
-                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-3" style="width: 80px; height: 80px;">
+                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-3 flex-shrink-0" style="width: 80px; height: 80px;">
                             {{ strtoupper(substr($user->user_name, 0, 1)) }}
                         </div>
                     @endif
 
-                    <div class="flex-grow-1">
+                    <div class="flex-grow-1 w-100 min-w-0">
                         <label for="profile_image" class="form-label small fw-semibold">Profile Photo</label>
                         <input type="file" name="profile_image" id="profile_image" class="form-control form-control-dg @error('profile_image') is-invalid @enderror" accept="image/*">
                         <div class="form-text small">JPEG, PNG, WEBP (Max 2MB)</div>
@@ -45,7 +45,7 @@
 
                 <div class="mb-3">
                     <label for="email" class="form-label small fw-semibold">Email (Read Only)</label>
-                    <input type="email" id="email" class="form-control form-control-dg bg-light" value="{{ $user->email }}" disabled>
+                    <input type="email" id="email" class="form-control form-control-dg" style="background-color: var(--bg-secondary); opacity: 0.8;" value="{{ $user->email }}" disabled>
                 </div>
 
                 <div class="mb-3">

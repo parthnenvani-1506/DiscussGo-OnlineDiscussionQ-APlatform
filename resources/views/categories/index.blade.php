@@ -11,14 +11,19 @@
 
     <!-- Search Topics Realtime Input -->
     <form action="{{ route('categories.index') }}" method="GET" style="max-width: 340px;" class="w-100 dg-realtime-search-form">
-        <div class="input-group">
-            <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="bi bi-search"></i></span>
-            <input type="text" 
-                   name="q" 
-                   class="form-control form-control-dg border-start-0 ps-0 dg-realtime-input" 
-                   placeholder="Search topics & categories..." 
-                   value="{{ $search }}" 
+        <div class="dg-search-bar-unified">
+            <i class="bi bi-search search-icon"></i>
+            <input type="text"
+                   name="q"
+                   class="search-input dg-realtime-input"
+                   placeholder="Search topics & categories..."
+                   value="{{ $search }}"
                    autocomplete="off">
+            @if($search)
+                <a href="{{ route('categories.index') }}" class="text-muted text-decoration-none small ms-1" title="Clear search">
+                    <i class="bi bi-x-circle-fill"></i>
+                </a>
+            @endif
         </div>
     </form>
 </div>

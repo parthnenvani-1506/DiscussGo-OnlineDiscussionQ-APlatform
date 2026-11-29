@@ -9,6 +9,19 @@
     <title>@yield('title', 'DiscussHub - Open Knowledge Sharing & Community Q&A')</title>
     <meta name="description" content="@yield('meta_description', 'DiscussHub is a modern discussion and Q&A platform where curious minds discover real answers, share expertise, and explore multifaceted perspectives.')">
 
+    <!-- Prevent Theme Flash -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('discusshub_theme');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var theme = saved || (prefersDark ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+                document.documentElement.setAttribute('data-bs-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
+
     <!-- Bootstrap 5 CSS & Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -22,7 +35,7 @@
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
     <!-- Custom Design System -->
-    <link href="{{ asset('css/app.css') }}?v=5.1" rel="stylesheet">
+    <link href="{{ asset('css/app.css') }}?v=6.3" rel="stylesheet">
 
     @stack('styles')
 </head>
@@ -31,7 +44,7 @@
 
     <!-- Top Navigation Bar -->
     <nav class="dg-navbar navbar navbar-expand-lg sticky-top py-2">
-        <div class="container-fluid px-4" style="max-width: 1440px;">
+        <div class="container-fluid px-3 px-lg-4" style="max-width: 1440px;">
             <a class="dg-brand text-decoration-none d-inline-flex align-items-center" href="{{ route('home') }}">
                 <img src="{{ asset('logo.png') }}" alt="DiscussHub" class="dg-brand-logo">
             </a>
@@ -123,7 +136,7 @@
                             <!-- Bookmarks -->
                             <a href="{{ route('bookmarks.index') }}" class="dg-nav-icon-btn dg-mobile-action-pill" title="Saved Discussions">
                                 <i class="bi bi-bookmark fs-5"></i>
-                                <span class="d-lg-none ms-2 fw-medium">Saved</span>
+                                <span class="d-lg-none fw-medium">Saved</span>
                             </a>
 
                             <!-- Notifications Bell -->
@@ -132,7 +145,7 @@
                             @endphp
                             <a href="{{ route('notifications.index') }}" class="dg-nav-icon-btn position-relative dg-mobile-action-pill" title="Notifications">
                                 <i class="bi bi-bell fs-5"></i>
-                                <span class="d-lg-none ms-2 fw-medium">Notifications</span>
+                                <span class="d-lg-none fw-medium">Notifications</span>
                                 @if($unreadNotificationsCount > 0)
                                     <span class="dg-badge-radar badge rounded-pill">
                                         {{ $unreadNotificationsCount }}
@@ -144,17 +157,17 @@
                         <!-- User Profile Dropdown -->
                         <div class="dropdown w-100 w-lg-auto">
                             <button class="dg-user-pill border-0 btn w-100 justify-content-between justify-content-lg-start" type="button" data-bs-toggle="dropdown">
-                                <div class="d-flex align-items-center gap-2">
+                                <div class="d-flex align-items-center gap-2 min-w-0">
                                     @if(auth()->user()->profile_image && auth()->user()->profile_image !== 'default_profile.png')
-                                        <img src="{{ asset('profiles/' . auth()->user()->profile_image) }}" class="rounded-circle object-fit-cover" width="28" height="28" alt="avatar">
+                                        <img src="{{ asset('profiles/' . auth()->user()->profile_image) }}" class="rounded-circle object-fit-cover flex-shrink-0" width="28" height="28" alt="avatar">
                                     @else
-                                        <div class="dg-user-avatar-initial">
+                                        <div class="dg-user-avatar-initial flex-shrink-0">
                                             {{ strtoupper(substr(auth()->user()->user_name, 0, 1)) }}
                                         </div>
                                     @endif
-                                    <span class="fw-semibold small text-truncate dg-user-name">{{ auth()->user()->user_name }}</span>
+                                    <span class="fw-semibold small text-truncate dg-user-name" title="{{ auth()->user()->user_name }}">{{ auth()->user()->user_name }}</span>
                                 </div>
-                                <span class="reputation-badge rep-badge-fmt ms-auto ms-lg-0"
+                                <span class="reputation-badge rep-badge-fmt ms-auto ms-lg-0 flex-shrink-0"
                                     data-rep="{{ auth()->user()->reputation }}"
                                     data-bs-toggle="tooltip"
                                     data-bs-placement="bottom"
@@ -162,16 +175,16 @@
                                     <i class="bi bi-stars"></i> <span class="rep-value">{{ auth()->user()->reputation }}</span>
                                 </span>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2">
-                                <li><h6 class="dropdown-header">{{ auth()->user()->user_name }} ({{ ucfirst(auth()->user()->level ?? 'newcomer') }})</h6></li>
-                                <li><a class="dropdown-item small" href="{{ route('profile.show') }}"><i class="bi bi-person me-2"></i> Profile & Achievements</a></li>
-                                <li><a class="dropdown-item small" href="{{ route('profile.edit') }}"><i class="bi bi-gear me-2"></i> Account Settings</a></li>
-                                <li><a class="dropdown-item small" href="{{ route('bookmarks.index') }}"><i class="bi bi-bookmark me-2"></i> Saved Discussions</a></li>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2 dg-user-dropdown-menu" style="min-width: 210px; max-width: 270px;">
+                                <li><h6 class="dropdown-header text-truncate" title="{{ auth()->user()->user_name }} ({{ ucfirst(auth()->user()->level ?? 'newcomer') }})">{{ auth()->user()->user_name }} ({{ ucfirst(auth()->user()->level ?? 'newcomer') }})</h6></li>
+                                <li><a class="dropdown-item small text-truncate" href="{{ route('profile.show') }}"><i class="bi bi-person me-2"></i> Profile & Achievements</a></li>
+                                <li><a class="dropdown-item small text-truncate" href="{{ route('profile.edit') }}"><i class="bi bi-gear me-2"></i> Account Settings</a></li>
+                                <li><a class="dropdown-item small text-truncate" href="{{ route('bookmarks.index') }}"><i class="bi bi-bookmark me-2"></i> Saved Discussions</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="dropdown-item small text-danger"><i class="bi bi-box-arrow-right me-2"></i> Logout</button>
+                                        <button type="submit" class="dropdown-item small text-danger text-truncate"><i class="bi bi-box-arrow-right me-2"></i> Logout</button>
                                     </form>
                                 </li>
                             </ul>
@@ -280,7 +293,7 @@
             </div>
             <hr class="border-secondary opacity-25 my-4">
             <div class="text-center small text-secondary">
-                &copy; {{ date('Y') }} <strong class="text-dark fw-semibold">DiscussHub</strong>. A platform for curious minds.
+                &copy; {{ date('Y') }} <strong class="fw-semibold" style="color: var(--text-primary);">DiscussHub</strong>. A platform for curious minds.
             </div>
         </div>
     </footer>

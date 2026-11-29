@@ -38,7 +38,7 @@
     <!-- Main Question & Answers Section -->
     <div class="col-lg-8">
         <!-- Question Detail Card -->
-        <div class="dg-card p-4 mb-4">
+        <div class="dg-card p-3 p-md-4 mb-4">
             <!-- Header Meta -->
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
                 <div class="d-flex align-items-center gap-2">
@@ -60,10 +60,10 @@
             </div>
 
             <!-- Question Title -->
-            <h1 class="h3 fw-bold text-dark mb-3">{{ $question->title }}</h1>
+            <h1 class="h3 fw-bold mb-3 text-break" style="color: var(--text-primary);">{{ $question->title }}</h1>
 
             <!-- Question Content + Left Vote Control -->
-            <div class="d-flex gap-3 mb-4">
+            <div class="d-flex flex-column flex-sm-row gap-3 mb-4">
                 <!-- Vote & Bookmark controls -->
                 <div class="vote-widget vote-control flex-shrink-0">
                     @auth
@@ -136,16 +136,16 @@
                         </div>
 
                         <!-- Author Card snippet -->
-                        <div class="d-flex align-items-center gap-2 p-2 rounded bg-light border">
+                        <div class="d-flex align-items-center gap-2 p-2 rounded border max-w-100 min-w-0" style="background: var(--bg-secondary);">
                             @if($question->user->profile_image && $question->user->profile_image !== 'default_profile.png')
-                                <img src="{{ asset('profiles/' . $question->user->profile_image) }}" class="rounded-circle object-fit-cover" width="36" height="36" alt="avatar">
+                                <img src="{{ asset('profiles/' . $question->user->profile_image) }}" class="rounded-circle object-fit-cover flex-shrink-0" width="36" height="36" alt="avatar">
                             @else
-                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 36px; height: 36px;">
+                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 36px; height: 36px;">
                                     {{ strtoupper(substr($question->user->user_name, 0, 1)) }}
                                 </div>
                             @endif
-                            <div>
-                                <a href="{{ route('users.show', $question->user->id) }}" class="fw-semibold text-dark text-decoration-none small d-block">
+                            <div class="min-w-0">
+                                <a href="{{ route('users.show', $question->user->id) }}" class="fw-semibold text-decoration-none small d-block text-truncate" style="color: var(--text-primary);">
                                     {{ $question->user->user_name }}
                                 </a>
                                 <span class="reputation-badge py-0 px-2 rep-badge-fmt"
@@ -209,7 +209,7 @@
                         </div>
                     @endif
 
-                    <div class="d-flex gap-3">
+                    <div class="d-flex flex-column flex-sm-row gap-3">
                         <!-- Answer Left Like Widget -->
                         <div class="vote-widget vote-control flex-shrink-0">
                             @auth
@@ -270,9 +270,9 @@
                                     @endauth
                                 </div>
 
-                                <div class="d-flex align-items-center gap-2">
+                                <div class="d-flex align-items-center flex-wrap gap-2">
                                     <span class="small text-muted">Answered {{ $answer->created_at->diffForHumans() }} by</span>
-                                    <a href="{{ route('users.show', $answer->user->id) }}" class="d-flex align-items-center gap-1 text-dark text-decoration-none fw-semibold small">
+                                    <a href="{{ route('users.show', $answer->user->id) }}" class="d-flex align-items-center gap-1 text-decoration-none fw-semibold small" style="color: var(--text-primary);">
                                         @if($answer->user->profile_image && $answer->user->profile_image !== 'default_profile.png')
                                             <img src="{{ asset('profiles/' . $answer->user->profile_image) }}" class="rounded-circle object-fit-cover" width="24" height="24" alt="avatar">
                                         @else
