@@ -304,7 +304,7 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
     <!-- App JavaScript -->
-    <script src="{{ asset('js/app.js') }}?v=1.8"></script>
+    <script src="{{ asset('js/app.js') }}?v=2.0"></script>
     @include('layouts.partials.toasts')
 
     <script>

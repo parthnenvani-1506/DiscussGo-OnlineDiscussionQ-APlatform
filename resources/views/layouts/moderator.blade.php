@@ -215,7 +215,7 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/app.js') }}?v=1.8"></script>
+    <script src="{{ asset('js/app.js') }}?v=2.0"></script>
     @include('layouts.partials.toasts')
 
     <!-- Moderator Interactive Behaviors (Sidebar Collapse, Mobile Drawer, Theme Sync) -->

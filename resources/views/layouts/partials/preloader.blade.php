@@ -23,3 +23,17 @@
         </div>
     </div>
 </div>
+<script>
+    window.__dh_preloader_start_time = Date.now();
+    (function () {
+        var hideFallback = function () {
+            var el = document.getElementById('dh-preloader');
+            if (el) el.classList.add('dh-hidden');
+        };
+        // Hard failsafe: never keep loader visible past 10s if external CDNs completely stall
+        setTimeout(hideFallback, 10000);
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) hideFallback();
+        });
+    })();
+</script>

@@ -1406,30 +1406,32 @@ function selectTagInList(tagId) {
    ========================================================================== */
 window.DiscussHubPreloader = {
     overlay: null,
-    minTimeMs: 150,
+    minTimeMs: 120,
     startTime: window.__dh_preloader_start_time || Date.now(),
     maxTimeoutId: null,
+    initialized: false,
 
     init() {
         this.overlay = document.getElementById('dh-preloader');
         if (!this.overlay) return;
 
-        // Safety fallback: Auto-dismiss after 8 seconds max if network or scripts stall
+        // Safety fallback: Auto-dismiss after 10 seconds max if external CDN resources stall
         if (!this.maxTimeoutId) {
-            this.maxTimeoutId = setTimeout(() => this.hide(), 8000);
+            this.maxTimeoutId = setTimeout(() => this.hide(), 10000);
         }
 
-        // Hide preloader as soon as window loads completely
+        // Hide preloader only once the page and its resources finish loading (matching browser tab spinner)
         if (document.readyState === 'complete') {
             this.scheduleHide();
         } else {
-            window.addEventListener('load', () => this.scheduleHide());
-            // Secondary fallback when DOM ready
-            setTimeout(() => this.scheduleHide(), 300);
+            window.addEventListener('load', () => this.scheduleHide(), { once: true });
         }
 
-        // Bind interactive navigation and form load triggers
-        this.bindNavigationEvents();
+        // Bind interactive navigation, form, and bfcache restore listeners once
+        if (!this.initialized) {
+            this.initialized = true;
+            this.bindNavigationEvents();
+        }
     },
 
     scheduleHide() {
@@ -1443,6 +1445,11 @@ window.DiscussHubPreloader = {
         if (this.overlay) {
             this.overlay.classList.remove('dh-hidden');
         }
+        // Always arm a safety timeout on show() so a canceled/stalled navigation never locks the UI
+        if (this.maxTimeoutId) {
+            clearTimeout(this.maxTimeoutId);
+        }
+        this.maxTimeoutId = setTimeout(() => this.hide(), 10000);
     },
 
     hide() {
@@ -1466,8 +1473,25 @@ window.DiscussHubPreloader = {
     },
 
     bindNavigationEvents() {
+        // Always hide preloader when navigating back/forward via bfcache (Back button / tab restore)
+        window.addEventListener('pageshow', (e) => {
+            if (e.persisted) {
+                this.hide();
+            } else {
+                this.scheduleHide();
+            }
+        });
+
+        window.addEventListener('popstate', () => {
+            this.hide();
+        });
+
         // Intercept internal link navigation to show loader
         document.addEventListener('click', (e) => {
+            if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) {
+                return;
+            }
+
             const link = e.target.closest('a');
             if (!link) return;
 
@@ -1475,7 +1499,8 @@ window.DiscussHubPreloader = {
             const target = link.getAttribute('target');
             const download = link.getAttribute('download');
 
-            if (!href || href.startsWith('#') || href.startsWith('javascript:') || 
+            if (!href || href.startsWith('#') || href.startsWith('javascript:') ||
+                href.startsWith('mailto:') || href.startsWith('tel:') ||
                 target === '_blank' || download !== null || link.classList.contains('no-loader') ||
                 link.classList.contains('dg-brand') || link.closest('.dg-brand') ||
                 link.querySelector('.dg-brand-logo') || link.querySelector('.dg-footer-logo') ||
@@ -1486,27 +1511,32 @@ window.DiscussHubPreloader = {
             // Do not show loader if navigating to the exact same page
             try {
                 const targetUrl = new URL(link.href, window.location.origin);
-                if (targetUrl.pathname === window.location.pathname && 
-                    targetUrl.search === window.location.search && 
+                if (targetUrl.origin !== window.location.origin) {
+                    return;
+                }
+                if (targetUrl.pathname === window.location.pathname &&
+                    targetUrl.search === window.location.search &&
                     targetUrl.hash === window.location.hash) {
                     return;
                 }
             } catch (err) {
-                // Ignore invalid URL parse
+                return;
             }
 
-            // If navigating within site
-            if (href.startsWith('/') || href.includes(window.location.hostname)) {
-                this.show();
-            }
+            this.show();
         });
 
-        // Intercept form submissions (search, ask question, login, register, etc.)
+        // Intercept form submissions (only if not prevented by confirm() / validation / AJAX)
         document.addEventListener('submit', (e) => {
+            if (e.defaultPrevented) return;
             const form = e.target;
-            if (form && !form.classList.contains('no-loader')) {
-                this.show();
+            if (!form || form.classList.contains('no-loader') || form.getAttribute('target') === '_blank') {
+                return;
             }
+            if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
+                return;
+            }
+            this.show();
         });
     }
 };
