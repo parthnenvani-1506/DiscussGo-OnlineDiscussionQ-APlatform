@@ -1,174 +1,829 @@
 @extends('layouts.moderator')
-@section('title', 'Moderator Profile & Settings - DiscussHub')
+@section('title', 'Moderator Profile & Security - DiscussHub')
+
+@push('styles')
+<style>
+/* ── Canvas Backdrop & Decorations (Matching Admin & User Profile) ── */
+body.admin-body {
+    position: relative;
+}
+
+.admin-profile-canvas {
+    position: static;
+    padding-bottom: 2rem;
+}
+
+/* Top-Right Decorative Curve & Dot Matrix (Below all content, scrolls with page) */
+.profile-canvas-decoration {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 440px;
+    height: 220px;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.canvas-corner-wave {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.canvas-dot-grid {
+    position: absolute;
+    top: 105px;
+    right: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    z-index: 2;
+    opacity: 0.65;
+}
+
+.canvas-dot-grid .dot-row {
+    display: flex;
+    gap: 7px;
+}
+
+.canvas-dot-grid .dot {
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.75);
+}
+
+/* ── Page Header ── */
+.profile-header-wrap {
+    position: relative;
+    z-index: 5;
+    margin-bottom: 24px;
+}
+
+.profile-header-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--admin-text-primary, #0f172a);
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+}
+
+.profile-header-subtitle {
+    font-size: 13.5px;
+    color: var(--admin-text-secondary, #64748b);
+    margin: 0;
+}
+
+/* ── Left Column: Identity & Security Card ── */
+.profile-identity-card {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 5;
+}
+
+.profile-card-hero {
+    background: linear-gradient(135deg, #0052cc 0%, #1e40af 55%, #1d4ed8 100%);
+    position: relative;
+    padding: 32px 20px 52px 20px;
+    text-align: center;
+    overflow: hidden;
+}
+
+.profile-hero-abstract-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.22;
+}
+
+.profile-avatar-wrapper {
+    position: relative;
+    display: inline-block;
+    margin: 0 auto 12px auto;
+    z-index: 2;
+}
+
+.profile-avatar-circle {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+    border: 3.5px solid #ffffff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: 38px;
+    font-weight: 700;
+    object-fit: cover;
+}
+
+.profile-status-indicator {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    width: 18px;
+    height: 18px;
+    background-color: #22c55e;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+
+.profile-user-name {
+    color: #ffffff;
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 2px;
+    position: relative;
+    z-index: 2;
+}
+
+.profile-user-email {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 13.5px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+}
+
+.profile-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #2563eb;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 9999px;
+    padding: 5px 16px;
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    position: relative;
+    z-index: 2;
+}
+
+.profile-hero-wave {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 48px;
+    display: block;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Metadata List */
+.profile-meta-list {
+    padding: 24px 24px 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: #ffffff;
+}
+
+.profile-meta-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.profile-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-meta-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #eff6ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.profile-meta-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.profile-meta-value {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    max-width: 165px;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Bottom Security Status Box */
+.profile-card-footer-sec {
+    position: relative;
+    padding: 24px 20px 22px 20px;
+    text-align: center;
+    background: #ffffff;
+    border-top: 1px solid #f8fafc;
+    overflow: hidden;
+}
+
+.profile-footer-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 65px;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.profile-sec-badge-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #eff6ff;
+    border: 1.5px solid #dbeafe;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #2563eb;
+    font-size: 22px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+    position: relative;
+    z-index: 2;
+}
+
+.profile-sec-title {
+    font-size: 13.5px;
+    font-weight: 750;
+    color: #0f172a;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 2px;
+}
+
+.profile-sec-desc {
+    font-size: 11.5px;
+    color: #64748b;
+    position: relative;
+    z-index: 2;
+    margin: 0;
+}
+
+/* ── Right Column: Section Cards ── */
+.profile-section-card {
+    background: #ffffff;
+    border-radius: 18px;
+    border: 1px solid #e2e8f0;
+    padding: 22px 26px;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+    margin-bottom: 22px;
+    position: relative;
+    z-index: 5;
+}
+
+.profile-section-card:last-child {
+    margin-bottom: 0;
+}
+
+.profile-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.profile-section-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.profile-section-icon {
+    color: #2563eb;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.profile-section-title {
+    font-size: 15px;
+    font-weight: 750;
+    color: #0f172a;
+    margin-bottom: 2px;
+}
+
+.profile-section-subtitle {
+    font-size: 12px;
+    color: #64748b;
+    margin: 0;
+}
+
+/* Pill Badges */
+.badge-pill-secure {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 13px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* Input Fields */
+.profile-input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.profile-input-icon {
+    position: absolute;
+    left: 14px;
+    color: #64748b;
+    font-size: 16px;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.profile-form-control {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9.5px 14px 9.5px 38px;
+    font-size: 13.5px;
+    color: #0f172a;
+    font-weight: 500;
+    width: 100%;
+    transition: all 0.2s ease;
+}
+
+.profile-form-control.no-icon {
+    padding-left: 14px;
+}
+
+.profile-form-control:focus {
+    background: #ffffff;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    outline: none;
+}
+
+.profile-form-control:disabled {
+    opacity: 0.72;
+    cursor: not-allowed;
+}
+
+.profile-form-control.has-toggle {
+    padding-right: 42px;
+}
+
+.profile-password-toggle {
+    position: absolute;
+    right: 14px;
+    background: none;
+    border: none;
+    color: #64748b;
+    padding: 0;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 3;
+    transition: color 0.15s ease;
+}
+
+.profile-password-toggle:hover {
+    color: #1e293b;
+}
+
+/* Primary Action Button */
+.btn-update-password {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 9.5px 22px;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    border: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-update-password:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.btn-update-password:active {
+    transform: translateY(0);
+}
+
+/* View Complete Log Button */
+.btn-view-complete-log {
+    border: 1px solid #2563eb;
+    color: #2563eb;
+    background: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4.5px 14px;
+    border-radius: 9999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+}
+
+.btn-view-complete-log:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+/* Moderation Impact Tiles */
+.mod-stat-mini {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 100%;
+    transition: all 0.2s ease;
+}
+
+.mod-stat-mini:hover {
+    border-color: #cbd5e1;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.mod-stat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+}
+
+.mod-stat-icon.red { background: rgba(220, 38, 38, 0.1); color: #dc2626; }
+.mod-stat-icon.amber { background: rgba(245, 158, 11, 0.12); color: #d97706; }
+.mod-stat-icon.indigo { background: rgba(79, 70, 229, 0.1); color: #4f46e5; }
+.mod-stat-icon.green { background: rgba(22, 163, 74, 0.1); color: #16a34a; }
+
+.mod-stat-value {
+    font-size: 18px;
+    font-weight: 750;
+    color: #0f172a;
+    line-height: 1.1;
+}
+
+.mod-stat-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+/* Audit Table */
+.audit-table {
+    margin-bottom: 0;
+}
+
+.audit-table thead th {
+    font-size: 11px;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 10px 14px;
+    background: transparent;
+}
+
+.audit-table tbody td {
+    padding: 11px 14px;
+    font-size: 12.5px;
+    color: #334155;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.audit-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Dark Theme Adaptations */
+[data-bs-theme="dark"] .profile-header-title,
+[data-bs-theme="dark"] .profile-label-dark {
+    color: #f8fafc !important;
+}
+
+[data-bs-theme="dark"] .profile-header-subtitle {
+    color: #94a3b8;
+}
+
+[data-bs-theme="dark"] .profile-identity-card,
+[data-bs-theme="dark"] .profile-section-card {
+    background: #131d31;
+    border-color: #22314e;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+[data-bs-theme="dark"] .profile-meta-list,
+[data-bs-theme="dark"] .profile-card-footer-sec {
+    background: #131d31;
+    border-color: #22314e;
+}
+
+[data-bs-theme="dark"] .profile-hero-wave path {
+    fill: #131d31;
+}
+
+[data-bs-theme="dark"] .profile-footer-wave path {
+    fill: #1e293b;
+}
+
+[data-bs-theme="dark"] .profile-section-title,
+[data-bs-theme="dark"] .profile-meta-value,
+[data-bs-theme="dark"] .profile-meta-label,
+[data-bs-theme="dark"] .profile-sec-title {
+    color: #f8fafc;
+}
+
+[data-bs-theme="dark"] .profile-section-subtitle,
+[data-bs-theme="dark"] .profile-sec-desc {
+    color: #94a3b8;
+}
+
+[data-bs-theme="dark"] .profile-meta-icon,
+[data-bs-theme="dark"] .profile-sec-badge-icon {
+    background: #1e293b;
+    border-color: #334155;
+    color: #60a5fa;
+}
+
+[data-bs-theme="dark"] .badge-pill-secure {
+    background: rgba(37, 99, 235, 0.18);
+    color: #60a5fa;
+    border-color: rgba(59, 130, 246, 0.35);
+}
+
+[data-bs-theme="dark"] .profile-form-control,
+[data-bs-theme="dark"] .mod-stat-mini {
+    background: #0f172a;
+    border-color: #22314e;
+    color: #f8fafc;
+}
+
+[data-bs-theme="dark"] .mod-stat-mini:hover {
+    border-color: #33476d;
+}
+
+[data-bs-theme="dark"] .mod-stat-value {
+    color: #f8fafc;
+}
+
+[data-bs-theme="dark"] .mod-stat-label {
+    color: #94a3b8;
+}
+
+[data-bs-theme="dark"] .profile-form-control:focus {
+    background: #0f172a;
+    border-color: #3b82f6;
+}
+
+[data-bs-theme="dark"] .btn-view-complete-log {
+    background: #0f172a;
+    border-color: #3b82f6;
+    color: #60a5fa;
+}
+
+[data-bs-theme="dark"] .btn-view-complete-log:hover {
+    background: rgba(59, 130, 246, 0.15);
+    color: #93c5fd;
+}
+
+[data-bs-theme="dark"] .audit-table thead th {
+    border-bottom-color: #22314e;
+    color: #94a3b8;
+}
+
+[data-bs-theme="dark"] .audit-table tbody td {
+    color: #cbd5e1;
+    border-bottom-color: #1e293b;
+}
+</style>
+@endpush
 
 @section('content')
-<!-- Page Header -->
-<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4">
-    <div>
-        <h2 class="fw-bold text-dark mb-1">Moderator Profile & Settings</h2>
-        <p class="text-secondary small mb-0">Manage your staff identity, personal display preferences, and monitor your community enforcement track record.</p>
+<div class="admin-profile-canvas">
+    <!-- Top-Right Canvas Graphic (Wave + Dot Matrix matching Admin & User Profile) -->
+    <div class="profile-canvas-decoration" aria-hidden="true">
+        <svg class="canvas-corner-wave" viewBox="0 0 440 220" fill="none" preserveAspectRatio="none">
+            <path d="M0,0 C120,30 280,180 440,200 L440,0 Z" fill="url(#modCanvasWaveGradient)" />
+            <defs>
+                <linearGradient id="modCanvasWaveGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.35" />
+                    <stop offset="50%" stop-color="#1d4ed8" stop-opacity="0.88" />
+                    <stop offset="100%" stop-color="#1e40af" stop-opacity="1" />
+                </linearGradient>
+            </defs>
+        </svg>
+        <div class="canvas-dot-grid">
+            @for($r = 0; $r < 4; $r++)
+                <div class="dot-row">
+                    @for($c = 0; $c < 5; $c++)
+                        <span class="dot"></span>
+                    @endfor
+                </div>
+            @endfor
+        </div>
     </div>
-    <div>
-        <a href="{{ route('profile.show') }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-medium d-inline-flex align-items-center gap-1.5 shadow-sm">
-            <i class="bi bi-box-arrow-up-right"></i> View Public Profile
-        </a>
-    </div>
-</div>
 
-<div class="row g-4">
-    <!-- Left Column: Moderator Identity & Performance Metrics -->
-    <div class="col-xl-4 col-lg-5">
-        <!-- Staff Identity Card -->
-        <div class="dg-card overflow-hidden mb-4 shadow-sm">
-            <div class="p-4 text-center border-bottom" style="background: linear-gradient(180deg, rgba(245, 158, 11, 0.06) 0%, transparent 100%);">
-                <div class="position-relative d-inline-block mb-3">
-                    @if($user->profile_image)
-                        <img src="{{ asset('profiles/' . $user->profile_image) }}"
-                             alt="{{ $user->user_name }}"
-                             id="avatarPreviewImg"
-                             class="rounded-circle object-fit-cover shadow-sm border border-3 border-white"
-                             width="90" height="90"
-                             style="box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25) !important;">
-                    @else
-                        <div id="avatarFallback"
-                             class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm text-white mx-auto border border-3 border-white"
-                             style="width: 90px; height: 90px; font-size: 36px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25) !important;">
-                            {{ strtoupper(substr($user->user_name, 0, 1)) }}
+    <!-- Page Header -->
+    <div class="profile-header-wrap mb-4">
+        <h1 class="profile-header-title">Moderator Profile &amp; Security</h1>
+        <p class="profile-header-subtitle">Manage your staff identity, personal display preferences, and security settings.</p>
+    </div>
+
+    <!-- Main Content Layout (Sticky Left Identity Card | Right Column Section Cards) -->
+    <div class="row g-4 align-items-start">
+        <!-- Left Column: Unified Profile Identity & Security Card (Sticky on Desktop Scroll) -->
+        <div class="col-xl-4 col-lg-5 admin-profile-sticky-col">
+            <div class="profile-identity-card">
+                <!-- Top Half: Ocean Blue Gradient & Waves -->
+                <div class="profile-card-hero">
+                    <svg class="profile-hero-abstract-lines" viewBox="0 0 400 300" fill="none" preserveAspectRatio="none">
+                        <path d="M-50,70 C90,20 210,170 450,80" stroke="rgba(255,255,255,0.4)" stroke-width="45" fill="none" />
+                        <path d="M-50,140 C110,70 230,230 450,150" stroke="rgba(255,255,255,0.22)" stroke-width="35" fill="none" />
+                    </svg>
+
+                    <!-- Large Avatar Circle with Status Dot -->
+                    <div class="profile-avatar-wrapper">
+                        @if($user->profile_image && $user->profile_image !== 'default_profile.png')
+                            <img src="{{ asset('profiles/' . $user->profile_image) }}"
+                                 alt="{{ $user->user_name }}"
+                                 id="avatarPreviewImg"
+                                 class="profile-avatar-circle">
+                        @else
+                            <div id="avatarFallback" class="profile-avatar-circle">
+                                {{ strtoupper(substr($user->user_name, 0, 1)) }}
+                            </div>
+                        @endif
+                        <span class="profile-status-indicator" title="Active Staff Moderator"></span>
+                    </div>
+
+                    <!-- Moderator Username & Email -->
+                    <h4 class="profile-user-name">{{ $user->user_name }}</h4>
+                    <p class="profile-user-email">{{ $user->email }}</p>
+
+                    <!-- Staff Moderator Capsule Badge -->
+                    <div class="profile-role-pill">
+                        <i class="bi bi-shield-fill-check"></i>
+                        <span>Staff Moderator</span>
+                    </div>
+
+                    <!-- Seamless Edge-to-Edge Wave Divider -->
+                    <svg class="profile-hero-wave" viewBox="0 0 500 60" preserveAspectRatio="none">
+                        <path d="M0,20 C160,5 340,55 500,38 L500,60 L0,60 Z" fill="#ffffff"></path>
+                    </svg>
+                </div>
+
+                <!-- Middle Section: Metadata Rows -->
+                <div class="profile-meta-list">
+                    <div class="profile-meta-item">
+                        <div class="profile-meta-left">
+                            <div class="profile-meta-icon"><i class="bi bi-person"></i></div>
+                            <span class="profile-meta-label">Username</span>
                         </div>
-                    @endif
-                    <span class="position-absolute bottom-0 end-0 p-1 bg-warning border border-white rounded-circle" style="width: 20px; height: 20px;" title="Staff Moderator">
-                        <i class="bi bi-shield-fill text-white d-block" style="font-size: 10px; line-height: 10px;"></i>
-                    </span>
-                </div>
-                <h5 class="fw-bold mb-1 text-dark">{{ $user->user_name }}</h5>
-                <p class="text-muted small mb-2">{{ $user->email }}</p>
-                <div class="d-flex justify-content-center gap-1.5 mb-2">
-                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-3 py-1 fw-bold" style="font-size: 11px;">
-                        <i class="bi bi-shield-check me-1"></i> STAFF MODERATOR
-                    </span>
-                </div>
-                @if($user->city)
-                    <div class="text-secondary small d-flex align-items-center justify-content-center gap-1">
-                        <i class="bi bi-geo-alt text-muted"></i> {{ $user->city }}
+                        <span class="profile-meta-value">{{ $user->user_name }}</span>
                     </div>
-                @endif
-            </div>
 
-            <div class="p-4">
-                <div class="small fw-bold text-muted text-uppercase mb-3" style="font-size: 11px; letter-spacing: 0.5px;">Moderator Credentials</div>
-                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                    <span class="text-secondary small d-flex align-items-center gap-2"><i class="bi bi-stars text-warning"></i> Reputation</span>
-                    <span class="fw-bold text-primary small">{{ number_format($user->reputation) }} pts</span>
+                    <div class="profile-meta-item">
+                        <div class="profile-meta-left">
+                            <div class="profile-meta-icon"><i class="bi bi-envelope"></i></div>
+                            <span class="profile-meta-label">Email</span>
+                        </div>
+                        <span class="profile-meta-value" title="{{ $user->email }}">{{ $user->email }}</span>
+                    </div>
+
+                    <div class="profile-meta-item">
+                        <div class="profile-meta-left">
+                            <div class="profile-meta-icon"><i class="bi bi-stars"></i></div>
+                            <span class="profile-meta-label">Reputation</span>
+                        </div>
+                        <span class="profile-meta-value">{{ number_format($user->reputation) }} pts</span>
+                    </div>
+
+                    <div class="profile-meta-item">
+                        <div class="profile-meta-left">
+                            <div class="profile-meta-icon"><i class="bi bi-calendar-check"></i></div>
+                            <span class="profile-meta-label">Member Since</span>
+                        </div>
+                        <span class="profile-meta-value">{{ $user->created_at->format('M d, Y') }}</span>
+                    </div>
                 </div>
-                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                    <span class="text-secondary small d-flex align-items-center gap-2"><i class="bi bi-calendar-check text-muted"></i> Staff Member Since</span>
-                    <span class="fw-semibold small text-dark">{{ $user->created_at->format('M d, Y') }}</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
-                    <span class="text-secondary small d-flex align-items-center gap-2"><i class="bi bi-question-circle text-muted"></i> Questions Posted</span>
-                    <span class="fw-semibold small text-dark">{{ $user->questions()->count() }}</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center pt-2">
-                    <span class="text-secondary small d-flex align-items-center gap-2"><i class="bi bi-chat-text text-muted"></i> Answers Given</span>
-                    <span class="fw-semibold small text-dark">{{ $user->answers()->count() }}</span>
+
+                <!-- Bottom Section: Account Security Status -->
+                <div class="profile-card-footer-sec">
+                    <svg class="profile-footer-wave" viewBox="0 0 400 80" preserveAspectRatio="none">
+                        <path d="M0,32 C120,12 260,58 400,28 L400,80 L0,80 Z" fill="#eff6ff"></path>
+                    </svg>
+
+                    <div class="profile-sec-badge-icon">
+                        <i class="bi bi-shield-plus"></i>
+                    </div>
+                    <div class="profile-sec-title">Your account is secure</div>
+                    <div class="profile-sec-desc">Keep your credentials safe and up to date.</div>
                 </div>
             </div>
         </div>
 
-        <!-- Moderation Impact Metrics Card -->
-        <div class="dg-card p-4 shadow-sm mb-4">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="p-2 rounded bg-warning-subtle text-warning fs-5">
-                        <i class="bi bi-graph-up"></i>
+        <!-- Right Column: Profile Edit, Password, Moderation Record & Recent Actions -->
+        <div class="col-xl-8 col-lg-7">
+            <!-- Card 1: Personal & Staff Display Info -->
+            <div class="profile-section-card">
+                <div class="profile-section-header">
+                    <div class="profile-section-title-wrap">
+                        <i class="bi bi-person-lines-fill profile-section-icon"></i>
+                        <div>
+                            <h5 class="profile-section-title">Personal &amp; Staff Display Info</h5>
+                            <p class="profile-section-subtitle">Update your avatar, display name, location, and staff bio.</p>
+                        </div>
                     </div>
-                    <h6 class="fw-bold mb-0 text-dark">Moderation Record</h6>
+                    <span class="badge-pill-secure">
+                        <i class="bi bi-person-check-fill" style="font-size: 11px;"></i> Staff Identity
+                    </span>
                 </div>
-                <span class="badge bg-light text-secondary border rounded-pill px-2.5 py-1 fw-bold small">
-                    {{ number_format($totalActions) }} Total
-                </span>
-            </div>
 
-            <div class="d-flex flex-column gap-2.5 pt-1">
-                <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light border">
-                    <span class="small text-secondary d-flex align-items-center gap-2">
-                        <i class="bi bi-patch-question text-danger"></i> Questions Removed
-                    </span>
-                    <span class="fw-bold text-dark small">{{ $questionsRemoved }}</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light border">
-                    <span class="small text-secondary d-flex align-items-center gap-2">
-                        <i class="bi bi-chat-left-dots text-danger"></i> Answers Removed
-                    </span>
-                    <span class="fw-bold text-dark small">{{ $answersRemoved }}</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light border">
-                    <span class="small text-secondary d-flex align-items-center gap-2">
-                        <i class="bi bi-exclamation-triangle text-warning"></i> Warnings Issued
-                    </span>
-                    <span class="fw-bold text-dark small">{{ $warningsIssued }}</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light border">
-                    <span class="small text-secondary d-flex align-items-center gap-2">
-                        <i class="bi bi-person-x text-danger"></i> Accounts Suspended
-                    </span>
-                    <span class="fw-bold text-dark small">{{ $suspensionsExecuted }}</span>
-                </div>
-                <div class="d-flex justify-content-between align-items-center p-2 rounded bg-light border">
-                    <span class="small text-secondary d-flex align-items-center gap-2">
-                        <i class="bi bi-check-circle text-success"></i> Reports Resolved / Dismissed
-                    </span>
-                    <span class="fw-bold text-dark small">{{ $dismissedReports }}</span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Right Column: Profile Edit Form & Security -->
-    <div class="col-xl-8 col-lg-7">
-        <!-- Edit Profile Details Card -->
-        <div class="dg-card overflow-hidden mb-4 shadow-sm">
-            <div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between bg-light">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-person-lines-fill text-primary fs-5"></i>
-                    <h5 class="fw-bold mb-0 text-dark" style="font-size: 15px;">Personal & Staff Display Info</h5>
-                </div>
-                <span class="badge bg-white text-secondary border rounded-pill px-3 py-1 fw-semibold small">
-                    Settings
-                </span>
-            </div>
-            <div class="p-4">
                 <form action="{{ route('moderator.profile.update') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
 
                     <!-- Photo Upload Area -->
-                    <div class="d-flex align-items-center gap-4 mb-4 pb-3 border-bottom">
-                        @if($user->profile_image)
+                    <div class="d-flex align-items-center gap-3 mb-4 pb-3" style="border-bottom: 1px solid var(--admin-border);">
+                        @if($user->profile_image && $user->profile_image !== 'default_profile.png')
                             <img src="{{ asset('profiles/' . $user->profile_image) }}"
                                  id="avatarThumbnail"
                                  class="rounded-circle object-fit-cover shadow-sm border"
-                                 width="76" height="76"
+                                 width="72" height="72"
                                  alt="Avatar">
                         @else
                             <div id="avatarThumbnailFallback"
-                                 class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center fw-bold fs-3 shadow-sm"
-                                 style="width: 76px; height: 76px;">
+                                 class="rounded-circle text-white d-flex align-items-center justify-content-center fw-bold fs-3 shadow-sm flex-shrink-0"
+                                 style="width: 72px; height: 72px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);">
                                 {{ strtoupper(substr($user->user_name, 0, 1)) }}
                             </div>
                         @endif
 
-                        <div class="flex-grow-1">
-                            <label for="profile_image" class="form-label small fw-semibold text-secondary">
+                        <div class="flex-grow-1 min-w-0">
+                            <label for="profile_image" class="form-label small fw-semibold mb-1 profile-label-dark" style="color: #0f172a; font-size: 12.5px;">
                                 Update Profile Photo
                             </label>
                             <input type="file"
                                    name="profile_image"
                                    id="profile_image"
-                                   class="form-control form-control-dg @error('profile_image') is-invalid @enderror"
+                                   class="profile-form-control no-icon @error('profile_image') is-invalid @enderror"
                                    accept="image/jpeg,image/png,image/jpg,image/webp"
                                    onchange="previewAvatar(this)">
-                            <div class="form-text small text-muted">Supports JPEG, PNG, WEBP (Max 2MB). Shown across your moderation actions and public profile.</div>
+                            <div class="form-text small text-muted mt-1">Supports JPEG, PNG, WEBP (Max 2MB).</div>
                             @error('profile_image')
                                 <div class="text-danger small mt-1">{{ $message }}</div>
                             @enderror
@@ -177,15 +832,15 @@
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
-                            <label for="user_name" class="form-label small fw-semibold text-secondary">
+                            <label for="user_name" class="form-label small fw-semibold mb-1 profile-label-dark" style="color: #0f172a; font-size: 12.5px;">
                                 Display Username <span class="text-danger">*</span>
                             </label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0 text-muted">@</span>
+                            <div class="profile-input-group">
+                                <i class="bi bi-at profile-input-icon"></i>
                                 <input type="text"
                                        name="user_name"
                                        id="user_name"
-                                       class="form-control form-control-dg border-start-0 @error('user_name') is-invalid @enderror"
+                                       class="profile-form-control @error('user_name') is-invalid @enderror"
                                        value="{{ old('user_name', $user->user_name) }}"
                                        required>
                             </div>
@@ -195,32 +850,30 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label for="email" class="form-label small fw-semibold text-secondary">
+                            <label for="email" class="form-label small fw-semibold mb-1 profile-label-dark" style="color: #0f172a; font-size: 12.5px;">
                                 Account Email (Verified)
                             </label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                            <div class="profile-input-group">
+                                <i class="bi bi-envelope profile-input-icon"></i>
                                 <input type="email"
                                        id="email"
-                                       class="form-control form-control-dg border-start-0 bg-light"
+                                       class="profile-form-control"
                                        value="{{ $user->email }}"
                                        disabled>
-                                <span class="input-group-text bg-light border-start-0 text-success" title="Verified"><i class="bi bi-check-circle-fill"></i></span>
                             </div>
-                            <div class="form-text small text-muted">Email modifications require administrator authorization.</div>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label for="city" class="form-label small fw-semibold text-secondary">
+                        <label for="city" class="form-label small fw-semibold mb-1 profile-label-dark" style="color: #0f172a; font-size: 12.5px;">
                             Location / City
                         </label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-geo-alt"></i></span>
+                        <div class="profile-input-group">
+                            <i class="bi bi-geo-alt profile-input-icon"></i>
                             <input type="text"
                                    name="city"
                                    id="city"
-                                   class="form-control form-control-dg border-start-0 @error('city') is-invalid @enderror"
+                                   class="profile-form-control @error('city') is-invalid @enderror"
                                    value="{{ old('city', $user->city) }}"
                                    placeholder="e.g. San Francisco, CA">
                         </div>
@@ -230,57 +883,60 @@
                     </div>
 
                     <div class="mb-4">
-                        <label for="bio" class="form-label small fw-semibold text-secondary">
+                        <label for="bio" class="form-label small fw-semibold mb-1 profile-label-dark" style="color: #0f172a; font-size: 12.5px;">
                             Staff Bio / About You
                         </label>
                         <textarea name="bio"
                                   id="bio"
                                   rows="3"
-                                  class="form-control form-control-dg @error('bio') is-invalid @enderror"
+                                  class="profile-form-control no-icon @error('bio') is-invalid @enderror"
                                   placeholder="Share your technical expertise, moderation focus, or community guidelines interests...">{{ old('bio', $user->bio) }}</textarea>
                         @error('bio')
                             <div class="text-danger small mt-1">{{ $message }}</div>
                         @enderror
                     </div>
 
-                    <div class="d-flex align-items-center justify-content-end gap-2 pt-2 border-top">
-                        <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 shadow-sm fw-semibold d-inline-flex align-items-center gap-1.5">
-                            <i class="bi bi-check2-circle"></i> Save Profile Details
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn-update-password">
+                            <i class="bi bi-check2-circle" style="font-size: 16px;"></i>
+                            <span>Save Profile Details</span>
                         </button>
                     </div>
                 </form>
             </div>
-        </div>
 
-        <!-- Security & Password Update Card -->
-        <div class="dg-card overflow-hidden mb-4 shadow-sm">
-            <div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between bg-light">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-key-fill text-warning fs-5"></i>
-                    <h5 class="fw-bold mb-0 text-dark" style="font-size: 15px;">Update Account Password</h5>
+            <!-- Card 2: Update Authentication Password -->
+            <div class="profile-section-card">
+                <div class="profile-section-header">
+                    <div class="profile-section-title-wrap">
+                        <i class="bi bi-shield-check profile-section-icon"></i>
+                        <div>
+                            <h5 class="profile-section-title">Update Authentication Password</h5>
+                            <p class="profile-section-subtitle">Set a strong password to keep your account secure.</p>
+                        </div>
+                    </div>
+                    <span class="badge-pill-secure">
+                        <i class="bi bi-shield-fill-check" style="font-size: 11px;"></i> Keep Your Account Secure
+                    </span>
                 </div>
-                <span class="badge bg-white text-secondary border rounded-pill px-3 py-1 fw-semibold small">
-                    Security
-                </span>
-            </div>
-            <div class="p-4">
+
                 <form action="{{ route('moderator.profile.password') }}" method="POST">
                     @csrf
                     @method('PUT')
 
                     <div class="mb-3">
-                        <label for="current_password" class="form-label small fw-semibold text-secondary">
+                        <label for="current_password" class="form-label small fw-semibold mb-1 profile-label-dark" style="color: #0f172a; font-size: 12.5px;">
                             Current Password <span class="text-danger">*</span>
                         </label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                        <div class="profile-input-group">
+                            <i class="bi bi-lock profile-input-icon"></i>
                             <input type="password"
                                    name="current_password"
                                    id="current_password"
-                                   class="form-control form-control-dg border-start-0 border-end-0 @error('current_password') is-invalid @enderror"
-                                   required
-                                   placeholder="Enter current password">
-                            <button class="btn btn-outline-secondary border-start-0" type="button" onclick="togglePasswordVisibility('current_password', this)" tabindex="-1">
+                                   class="profile-form-control has-toggle @error('current_password') is-invalid @enderror"
+                                   placeholder="Enter current password"
+                                   required>
+                            <button type="button" class="profile-password-toggle" onclick="togglePasswordVisibility('current_password', this)" tabindex="-1" title="Toggle visibility">
                                 <i class="bi bi-eye"></i>
                             </button>
                         </div>
@@ -291,19 +947,19 @@
 
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
-                            <label for="password" class="form-label small fw-semibold text-secondary">
+                            <label for="password" class="form-label small fw-semibold mb-1 profile-label-dark" style="color: #0f172a; font-size: 12.5px;">
                                 New Password <span class="text-danger">*</span>
                             </label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-key"></i></span>
+                            <div class="profile-input-group">
+                                <i class="bi bi-key profile-input-icon"></i>
                                 <input type="password"
                                        name="password"
                                        id="password"
-                                       class="form-control form-control-dg border-start-0 border-end-0 @error('password') is-invalid @enderror"
-                                       required
+                                       class="profile-form-control has-toggle @error('password') is-invalid @enderror"
+                                       placeholder="Enter new password"
                                        minlength="8"
-                                       placeholder="Minimum 8 characters">
-                                <button class="btn btn-outline-secondary border-start-0" type="button" onclick="togglePasswordVisibility('password', this)" tabindex="-1">
+                                       required>
+                                <button type="button" class="profile-password-toggle" onclick="togglePasswordVisibility('password', this)" tabindex="-1" title="Toggle visibility">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
@@ -313,102 +969,176 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label for="password_confirmation" class="form-label small fw-semibold text-secondary">
+                            <label for="password_confirmation" class="form-label small fw-semibold mb-1 profile-label-dark" style="color: #0f172a; font-size: 12.5px;">
                                 Confirm New Password <span class="text-danger">*</span>
                             </label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-shield-check"></i></span>
+                            <div class="profile-input-group">
+                                <i class="bi bi-shield-check profile-input-icon"></i>
                                 <input type="password"
                                        name="password_confirmation"
                                        id="password_confirmation"
-                                       class="form-control form-control-dg border-start-0 border-end-0"
-                                       required
+                                       class="profile-form-control has-toggle"
+                                       placeholder="Confirm new password"
                                        minlength="8"
-                                       placeholder="Re-type new password">
-                                <button class="btn btn-outline-secondary border-start-0" type="button" onclick="togglePasswordVisibility('password_confirmation', this)" tabindex="-1">
+                                       required>
+                                <button type="button" class="profile-password-toggle" onclick="togglePasswordVisibility('password_confirmation', this)" tabindex="-1" title="Toggle visibility">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
-                        <span class="small text-muted d-inline-flex align-items-center gap-1.5">
-                            <i class="bi bi-info-circle text-primary"></i> Minimum 8 characters; use a mix of letters and numbers.
-                        </span>
-                        <button type="submit" class="btn btn-warning rounded-pill px-4 py-2 shadow-sm fw-semibold d-inline-flex align-items-center gap-1.5 text-dark">
-                            <i class="bi bi-shield-lock-fill"></i> Update Password
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn-update-password">
+                            <i class="bi bi-arrow-repeat" style="font-size: 16px;"></i>
+                            <span>Update Password</span>
                         </button>
                     </div>
                 </form>
             </div>
-        </div>
 
-        <!-- Recent Moderation Actions Performed -->
-        <div class="dg-card overflow-hidden shadow-sm">
-            <div class="p-3 px-4 border-bottom d-flex align-items-center justify-content-between bg-light">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-clock-history text-secondary fs-5"></i>
-                    <h5 class="fw-bold mb-0 text-dark" style="font-size: 15px;">Recent Moderation Decisions</h5>
+            <!-- Card 3: Moderation Record Summary -->
+            <div class="profile-section-card">
+                <div class="profile-section-header">
+                    <div class="profile-section-title-wrap">
+                        <i class="bi bi-graph-up-arrow profile-section-icon"></i>
+                        <div>
+                            <h5 class="profile-section-title">Moderation Impact Record</h5>
+                            <p class="profile-section-subtitle">Overview of community enforcement actions under your staff account.</p>
+                        </div>
+                    </div>
+                    <span class="badge-pill-secure">
+                        {{ number_format($totalActions) }} Total Actions
+                    </span>
                 </div>
-                <a href="{{ route('moderator.history') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-medium">
-                    View Complete History <i class="bi bi-arrow-right ms-1"></i>
-                </a>
+
+                <div class="row g-3">
+                    <div class="col-sm-6 col-md-4">
+                        <div class="mod-stat-mini">
+                            <div class="mod-stat-icon red">
+                                <i class="bi bi-patch-question"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="mod-stat-value">{{ number_format($questionsRemoved) }}</div>
+                                <div class="mod-stat-label">Questions Removed</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="mod-stat-mini">
+                            <div class="mod-stat-icon red">
+                                <i class="bi bi-chat-left-dots"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="mod-stat-value">{{ number_format($answersRemoved) }}</div>
+                                <div class="mod-stat-label">Answers Removed</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-4">
+                        <div class="mod-stat-mini">
+                            <div class="mod-stat-icon amber">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="mod-stat-value">{{ number_format($warningsIssued) }}</div>
+                                <div class="mod-stat-label">Warnings Issued</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="mod-stat-mini">
+                            <div class="mod-stat-icon indigo">
+                                <i class="bi bi-person-x"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="mod-stat-value">{{ number_format($suspensionsExecuted) }}</div>
+                                <div class="mod-stat-label">Accounts Suspended</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-md-6">
+                        <div class="mod-stat-mini">
+                            <div class="mod-stat-icon green">
+                                <i class="bi bi-check-circle"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="mod-stat-value">{{ number_format($dismissedReports) }}</div>
+                                <div class="mod-stat-label">Reports Resolved / Dismissed</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            @if($recentActions->isNotEmpty())
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle small mb-0 w-100">
-                        <thead class="table-light">
-                            <tr>
-                                <th class="ps-4" style="width: 25%;">Action</th>
-                                <th style="width: 20%;">Target Type</th>
-                                <th style="width: 35%;">Reason / Summary</th>
-                                <th class="text-end pe-4" style="width: 20%;">Timestamp</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($recentActions as $action)
-                                @php
-                                    $badgeStyle = match($action->action_type) {
-                                        'remove_question', 'remove_answer' => 'bg-danger-subtle text-danger border-danger-subtle',
-                                        'warn_user'                       => 'bg-warning-subtle text-warning border-warning-subtle',
-                                        'suspend_user'                    => 'bg-dark text-white border-dark',
-                                        'dismiss_flag', 'dismiss_report'  => 'bg-secondary-subtle text-secondary border-secondary-subtle',
-                                        'escalate'                        => 'bg-primary-subtle text-primary border-primary-subtle',
-                                        default                           => 'bg-light text-secondary',
-                                    };
-                                @endphp
+            <!-- Card 4: Recent Moderation Decisions -->
+            <div class="profile-section-card">
+                <div class="profile-section-header">
+                    <div class="profile-section-title-wrap">
+                        <i class="bi bi-file-earmark-text-fill profile-section-icon"></i>
+                        <div>
+                            <h5 class="profile-section-title">Recent Moderation Decisions</h5>
+                            <p class="profile-section-subtitle">Track your latest moderation activity and enforcement history.</p>
+                        </div>
+                    </div>
+                    <a href="{{ route('moderator.history') }}" class="btn-view-complete-log">
+                        <span>View Complete Log</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                @if($recentActions->isNotEmpty())
+                    <div class="table-responsive">
+                        <table class="table audit-table align-middle w-100">
+                            <thead>
                                 <tr>
-                                    <td class="ps-4">
-                                        <span class="badge {{ $badgeStyle }} border rounded-pill px-2.5 py-1 fw-bold" style="font-size: 11px;">
-                                            {{ strtoupper(str_replace('_', ' ', $action->action_type)) }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-light text-secondary border px-2 py-0.5 rounded">
-                                            {{ ucfirst($action->target_type ?? 'Content') }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <span class="text-secondary text-truncate d-inline-block" style="max-width: 260px;" title="{{ $action->reason }}">
-                                            {{ $action->reason ?? 'Enforced community standards' }}
-                                        </span>
-                                    </td>
-                                    <td class="text-end pe-4 text-muted small">
-                                        {{ $action->created_at->diffForHumans() }}
-                                    </td>
+                                    <th style="width: 26%;">ACTION</th>
+                                    <th style="width: 18%;">TARGET</th>
+                                    <th style="width: 38%;">REASON / SUMMARY</th>
+                                    <th style="width: 18%; text-align: right;">TIMESTAMP</th>
                                 </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @else
-                <div class="text-center py-4 text-muted small">
-                    <i class="bi bi-clock-history fs-3 d-block mb-2 text-muted"></i>
-                    No moderation actions recorded under your staff account yet.
-                </div>
-            @endif
+                            </thead>
+                            <tbody>
+                                @foreach($recentActions as $action)
+                                    @php
+                                        $badgeStyle = match($action->action_type) {
+                                            'remove_question', 'remove_answer' => 'bg-danger-subtle text-danger border-danger-subtle',
+                                            'warn_user'                       => 'bg-warning-subtle text-warning border-warning-subtle',
+                                            'suspend_user'                    => 'bg-danger-subtle text-danger border-danger-subtle',
+                                            'dismiss_flag', 'dismiss_report'  => 'bg-secondary-subtle text-secondary border-secondary-subtle',
+                                            'escalate'                        => 'bg-primary-subtle text-primary border-primary-subtle',
+                                            default                           => 'bg-secondary-subtle text-secondary border-secondary-subtle',
+                                        };
+                                    @endphp
+                                    <tr>
+                                        <td>
+                                            <span class="badge {{ $badgeStyle }} border rounded-pill px-2.5 py-1 fw-bold" style="font-size: 10.5px;">
+                                                {{ strtoupper(str_replace('_', ' ', $action->action_type)) }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="topic-pill">{{ ucfirst($action->target_type ?? 'Content') }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="text-truncate d-inline-block" style="max-width: 260px;" title="{{ $action->reason }}">
+                                                {{ $action->reason ?? 'Enforced community standards' }}
+                                            </span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <span class="text-muted">{{ $action->created_at->diffForHumans() }}</span>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @else
+                    <div class="text-center py-4 text-muted small">
+                        <i class="bi bi-clock-history fs-3 d-block mb-2 text-muted"></i>
+                        No moderation actions recorded under your staff account yet.
+                    </div>
+                @endif
+            </div>
         </div>
     </div>
 </div>
@@ -444,13 +1174,13 @@
                 if (thumb) {
                     thumb.src = e.target.result;
                 } else if (thumbFallback) {
-                    thumbFallback.outerHTML = '<img src="' + e.target.result + '" id="avatarThumbnail" class="rounded-circle object-fit-cover shadow-sm border" width="76" height="76" alt="Avatar">';
+                    thumbFallback.outerHTML = '<img src="' + e.target.result + '" id="avatarThumbnail" class="rounded-circle object-fit-cover shadow-sm border" width="72" height="72" alt="Avatar">';
                 }
 
                 if (previewImg) {
                     previewImg.src = e.target.result;
                 } else if (previewFallback) {
-                    previewFallback.outerHTML = '<img src="' + e.target.result + '" id="avatarPreviewImg" class="rounded-circle object-fit-cover shadow-sm border border-3 border-white" width="90" height="90" alt="Avatar" style="box-shadow: 0 4px 14px rgba(245, 158, 11, 0.25) !important;">';
+                    previewFallback.outerHTML = '<img src="' + e.target.result + '" id="avatarPreviewImg" class="profile-avatar-circle" alt="Avatar">';
                 }
             };
             reader.readAsDataURL(input.files[0]);
@@ -458,4 +1188,3 @@
     }
 </script>
 @endpush
-

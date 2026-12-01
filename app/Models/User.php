@@ -120,6 +120,11 @@ class User extends Authenticatable
         return $this->role === 'moderator';
     }
 
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
     public function getProfileImageUrlAttribute(): string
     {
         if (empty($this->profile_image) || $this->profile_image === 'default_profile.png' || $this->profile_image === 'user.jpg') {

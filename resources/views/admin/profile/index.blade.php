@@ -78,6 +78,16 @@ body.admin-body {
     margin: 0;
 }
 
+/* ── Sticky Left Column on Desktop (Like User Panel) ── */
+@media (min-width: 992px) {
+    .admin-profile-sticky-col {
+        position: sticky;
+        top: 102px;
+        align-self: flex-start;
+        z-index: 10;
+    }
+}
+
 /* ── Left Column: Identity & Security Card ── */
 .profile-identity-card {
     background: #ffffff;
@@ -680,14 +690,7 @@ body.admin-body {
         <p class="profile-header-subtitle">Manage your account details, password, and security settings.</p>
     </div>
 
-    <!-- Alert Notifications -->
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show border d-flex align-items-center gap-2 mb-4 rounded-3 shadow-sm" role="alert" style="background-color: #f0fdf4; border-color: #bbf7d0; color: #166534;">
-            <i class="bi bi-check-circle-fill fs-5 text-success"></i>
-            <div class="fw-medium small">{{ session('success') }}</div>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    @endif
+    <!-- Validation Errors -->
 
     @if(isset($errors) && $errors->any())
         <div class="alert alert-danger alert-dismissible fade show border mb-4 rounded-3 shadow-sm" role="alert" style="background-color: #fef2f2; border-color: #fecaca; color: #991b1b;">
@@ -706,8 +709,8 @@ body.admin-body {
 
     <!-- Main Content Layout (Left Column: Profile Card | Right Column: 3 Cards) -->
     <div class="row g-4 align-items-start">
-        <!-- Left Column: Unified Profile Identity & Security Card -->
-        <div class="col-xl-4 col-lg-5">
+        <!-- Left Column: Unified Profile Identity & Security Card (Sticky on Desktop Scroll) -->
+        <div class="col-xl-4 col-lg-5 admin-profile-sticky-col">
             <div class="profile-identity-card">
                 <!-- Top Half: Ocean Blue Gradient & Waves -->
                 <div class="profile-card-hero">

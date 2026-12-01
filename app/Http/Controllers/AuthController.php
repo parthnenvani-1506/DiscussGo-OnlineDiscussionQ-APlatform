@@ -71,6 +71,19 @@ class AuthController extends Controller
 
             $request->session()->regenerate();
 
+            if ($user->role === 'admin') {
+                $admin = \App\Models\Admin::where('email', $user->email)->orWhere('username', $user->user_name)->first();
+                if ($admin) {
+                    session([
+                        'admin_id' => $admin->id,
+                        'admin_name' => $admin->username ?? 'Administrator',
+                        'admin_email' => $admin->email,
+                    ]);
+                }
+                return redirect()->intended(route('admin.dashboard'))
+                    ->with('success', 'Welcome back, ' . $user->user_name . '! You are logged in as Administrator.');
+            }
+
             if ($user->role === 'moderator') {
                 return redirect()->route('moderator.dashboard')
                     ->with('success', 'Welcome back, ' . $user->user_name . '! You are logged in to the Moderator Panel.');
@@ -120,6 +133,7 @@ class AuthController extends Controller
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();
+        session()->forget(['admin_id', 'admin_name', 'admin_email']);
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

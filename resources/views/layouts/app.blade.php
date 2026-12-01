@@ -14,8 +14,7 @@
         (function () {
             try {
                 var saved = localStorage.getItem('discusshub_theme');
-                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-                var theme = saved || (prefersDark ? 'dark' : 'light');
+                var theme = saved || 'light';
                 document.documentElement.setAttribute('data-theme', theme);
                 document.documentElement.setAttribute('data-bs-theme', theme);
             } catch (e) {}
@@ -35,7 +34,7 @@
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
     <!-- Custom Design System -->
-    <link href="{{ asset('css/app.css') }}?v=6.3" rel="stylesheet">
+    <link href="{{ asset('css/app.css') }}?v=7.1" rel="stylesheet">
 
     @stack('styles')
 </head>
@@ -166,6 +165,11 @@
                                         </div>
                                     @endif
                                     <span class="fw-semibold small text-truncate dg-user-name" title="{{ auth()->user()->user_name }}">{{ auth()->user()->user_name }}</span>
+                                    @if(auth()->user()->role === 'admin' || session()->has('admin_id'))
+                                        <span class="dg-role-badge dg-role-admin"><i class="bi bi-shield-fill"></i> Admin</span>
+                                    @elseif(auth()->user()->role === 'moderator')
+                                        <span class="dg-role-badge dg-role-mod"><i class="bi bi-shield-shaded"></i> Mod</span>
+                                    @endif
                                 </div>
                                 <span class="reputation-badge rep-badge-fmt ms-auto ms-lg-0 flex-shrink-0"
                                     data-rep="{{ auth()->user()->reputation }}"
@@ -175,11 +179,19 @@
                                     <i class="bi bi-stars"></i> <span class="rep-value">{{ auth()->user()->reputation }}</span>
                                 </span>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2 dg-user-dropdown-menu" style="min-width: 210px; max-width: 270px;">
-                                <li><h6 class="dropdown-header text-truncate" title="{{ auth()->user()->user_name }} ({{ ucfirst(auth()->user()->level ?? 'newcomer') }})">{{ auth()->user()->user_name }} ({{ ucfirst(auth()->user()->level ?? 'newcomer') }})</h6></li>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border mt-2 dg-user-dropdown-menu">
+                                <li><h6 class="dropdown-header text-truncate" title="{{ auth()->user()->user_name }} ({{ ucfirst(auth()->user()->role === 'admin' ? 'Admin' : (auth()->user()->role === 'moderator' ? 'Moderator' : (auth()->user()->level ?? 'newcomer'))) }})">{{ auth()->user()->user_name }} ({{ ucfirst(auth()->user()->role === 'admin' ? 'Admin' : (auth()->user()->role === 'moderator' ? 'Moderator' : (auth()->user()->level ?? 'newcomer'))) }})</h6></li>
                                 <li><a class="dropdown-item small text-truncate" href="{{ route('profile.show') }}"><i class="bi bi-person me-2"></i> Profile & Achievements</a></li>
                                 <li><a class="dropdown-item small text-truncate" href="{{ route('profile.edit') }}"><i class="bi bi-gear me-2"></i> Account Settings</a></li>
                                 <li><a class="dropdown-item small text-truncate" href="{{ route('bookmarks.index') }}"><i class="bi bi-bookmark me-2"></i> Saved Discussions</a></li>
+                                @if(auth()->user()->role === 'admin' || session()->has('admin_id'))
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item small text-truncate text-warning fw-semibold" href="{{ route('moderator.dashboard') }}"><i class="bi bi-shield-shaded me-2"></i> Moderator</a></li>
+                                    <li><a class="dropdown-item small text-truncate text-danger fw-semibold" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i> Admin</a></li>
+                                @elseif(auth()->user()->role === 'moderator')
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item small text-truncate text-warning fw-semibold" href="{{ route('moderator.dashboard') }}"><i class="bi bi-shield-shaded me-2"></i> Moderator</a></li>
+                                @endif
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
@@ -194,12 +206,6 @@
                         <a href="{{ route('questions.create') }}" class="dg-btn-cta w-100 w-lg-auto justify-content-center">
                             <i class="bi bi-plus-lg"></i> Ask Question
                         </a>
-
-                        @if(auth()->user()->role === 'moderator')
-                            <a href="{{ route('moderator.dashboard') }}" class="btn btn-warning btn-sm rounded-pill px-3 fw-semibold d-inline-flex align-items-center justify-content-center gap-1 w-100 w-lg-auto">
-                                <i class="bi bi-shield-shaded"></i> Mod Panel
-                            </a>
-                        @endif
                     @else
                         <div class="d-flex align-items-center gap-2 w-100 w-lg-auto">
                             <a href="{{ route('login') }}" class="dg-btn-outline flex-fill text-center justify-content-center">Sign In</a>
@@ -214,31 +220,6 @@
     <!-- Main Container -->
     <main class="py-4 flex-grow-1">
         <div class="container">
-            <!-- Global Flash Messages -->
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show border d-flex align-items-center gap-2 mb-4" role="alert">
-                    <i class="bi bi-check-circle-fill fs-5"></i>
-                    <div>{{ session('success') }}</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
-            @if(session('info'))
-                <div class="alert alert-info alert-dismissible fade show border d-flex align-items-center gap-2 mb-4" role="alert">
-                    <i class="bi bi-info-circle-fill fs-5"></i>
-                    <div>{{ session('info') }}</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show border d-flex align-items-center gap-2 mb-4" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
-                    <div>{{ session('error') }}</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
             @yield('content')
         </div>
     </main>
@@ -298,6 +279,21 @@
         </div>
     </footer>
 
+    <!-- Floating Quick-Access Banner for Admin / Moderator -->
+    @auth
+        @if(auth()->user()->role === 'admin' || session()->has('admin_id'))
+            <a href="{{ route('admin.dashboard') }}" class="dg-floating-admin-banner dg-floating-admin" title="Go to Admin Panel">
+                <i class="bi bi-speedometer2"></i>
+                <span>Admin Panel</span>
+            </a>
+        @elseif(auth()->user()->role === 'moderator')
+            <a href="{{ route('moderator.dashboard') }}" class="dg-floating-admin-banner dg-floating-mod" title="Go to Moderator Panel">
+                <i class="bi bi-shield-shaded"></i>
+                <span>Moderator Panel</span>
+            </a>
+        @endif
+    @endauth
+
     <!-- Bootstrap 5 Bundle JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
@@ -308,7 +304,8 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
     <!-- App JavaScript -->
-    <script src="{{ asset('js/app.js') }}?v=1.6"></script>
+    <script src="{{ asset('js/app.js') }}?v=1.8"></script>
+    @include('layouts.partials.toasts')
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {

@@ -2,183 +2,223 @@
 @section('title', 'Moderator Dashboard - DiscussHub')
 
 @section('content')
-<div class="d-flex align-items-center justify-content-between mb-4">
-    <div>
-        <h2 class="fw-bold text-dark mb-1">Moderator Dashboard</h2>
-        <p class="text-secondary small mb-0">Welcome back, {{ auth()->user()->user_name }}. Review flagged content and handle community reports.</p>
-    </div>
-    <div class="d-flex gap-2">
-        <a href="{{ route('moderator.ai-queue') }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-            <i class="bi bi-robot me-1"></i> AI Queue
-            @if($stats['ai_flags_pending'] > 0)
-                <span class="badge bg-danger rounded-pill ms-1">{{ $stats['ai_flags_pending'] }}</span>
-            @endif
-        </a>
-        <a href="{{ route('moderator.report-queue') }}" class="btn btn-sm btn-outline-danger rounded-pill px-3">
-            <i class="bi bi-flag me-1"></i> Reports
-            @if($stats['reports_pending'] > 0)
-                <span class="badge bg-danger rounded-pill ms-1">{{ $stats['reports_pending'] }}</span>
-            @endif
-        </a>
-    </div>
+<!-- Page Header & Summary -->
+<div class="mb-4">
+    <h2 class="fw-bold mb-0" style="color: var(--admin-text-primary); font-size: 1.5rem; letter-spacing: -0.3px;">Moderator Dashboard</h2>
+    <p class="small text-muted mb-0 mt-1">Welcome back, {{ auth()->user()->user_name }}. Review flagged content and handle community reports.</p>
 </div>
 
-<!-- KPI Cards -->
+<!-- KPI Stat Cards Grid (Modern Pro Cards matching Admin Console) -->
 <div class="row g-3 mb-4">
+    <!-- AI Flags Pending -->
     <div class="col-sm-6 col-xl-3">
-        <div class="dg-card p-3">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="text-secondary small fw-medium">AI Flags Pending</div>
-                    <h3 class="fw-bold {{ $stats['ai_flags_pending'] > 0 ? 'text-danger' : 'text-dark' }} mb-0 mt-1">{{ $stats['ai_flags_pending'] }}</h3>
-                    <span class="text-muted small">Requires review</span>
-                </div>
-                <div class="p-3 rounded bg-primary-subtle text-primary fs-3">
+        <a href="{{ route('moderator.ai-queue') }}" class="stat-card-link">
+            <div class="stat-card-pro">
+                <div class="stat-icon-pro blue">
                     <i class="bi bi-robot"></i>
                 </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="dg-card p-3">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="text-secondary small fw-medium">User Reports</div>
-                    <h3 class="fw-bold {{ $stats['reports_pending'] > 0 ? 'text-warning' : 'text-dark' }} mb-0 mt-1">{{ $stats['reports_pending'] }}</h3>
-                    <span class="text-muted small">Pending review</span>
+                <div class="stat-info-pro">
+                    <div class="label">AI Flags Pending</div>
+                    <div class="value">{{ number_format($stats['ai_flags_pending']) }}</div>
+                    <div class="stat-trend-pill {{ $stats['ai_flags_pending'] > 0 ? 'warning' : 'success' }}">
+                        <i class="bi bi-{{ $stats['ai_flags_pending'] > 0 ? 'exclamation-triangle' : 'check-circle' }}"></i>
+                        {{ $stats['ai_flags_pending'] > 0 ? 'Requires Review' : 'All Clear' }}
+                    </div>
                 </div>
-                <div class="p-3 rounded bg-warning-subtle text-warning fs-3">
+            </div>
+        </a>
+    </div>
+
+    <!-- User Reports -->
+    <div class="col-sm-6 col-xl-3">
+        <a href="{{ route('moderator.report-queue') }}" class="stat-card-link">
+            <div class="stat-card-pro">
+                <div class="stat-icon-pro yellow">
                     <i class="bi bi-flag-fill"></i>
                 </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-        <div class="dg-card p-3">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="text-secondary small fw-medium">Actions Today</div>
-                    <h3 class="fw-bold text-dark mb-0 mt-1">{{ $stats['actions_today'] }}</h3>
-                    <span class="text-muted small">Moderation decisions</span>
+                <div class="stat-info-pro">
+                    <div class="label">User Reports</div>
+                    <div class="value">{{ number_format($stats['reports_pending']) }}</div>
+                    <div class="stat-trend-pill {{ $stats['reports_pending'] > 0 ? 'danger' : 'success' }}">
+                        <i class="bi bi-{{ $stats['reports_pending'] > 0 ? 'flag-fill' : 'check-circle' }}"></i>
+                        {{ $stats['reports_pending'] > 0 ? 'Pending Action' : 'Queue Empty' }}
+                    </div>
                 </div>
-                <div class="p-3 rounded bg-success-subtle text-success fs-3">
+            </div>
+        </a>
+    </div>
+
+    <!-- Actions Today -->
+    <div class="col-sm-6 col-xl-3">
+        <a href="{{ route('moderator.history') }}" class="stat-card-link">
+            <div class="stat-card-pro">
+                <div class="stat-icon-pro green">
                     <i class="bi bi-check-circle-fill"></i>
                 </div>
+                <div class="stat-info-pro">
+                    <div class="label">Actions Today</div>
+                    <div class="value">{{ number_format($stats['actions_today']) }}</div>
+                    <div class="stat-trend-pill success">
+                        <i class="bi bi-activity"></i> Today's Decisions
+                    </div>
+                </div>
             </div>
-        </div>
+        </a>
     </div>
+
+    <!-- Total Actions -->
     <div class="col-sm-6 col-xl-3">
-        <div class="dg-card p-3">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="text-secondary small fw-medium">Total Actions</div>
-                    <h3 class="fw-bold text-dark mb-0 mt-1">{{ $stats['total_actions'] }}</h3>
-                    <span class="text-muted small">All time</span>
+        <a href="{{ route('moderator.history') }}" class="stat-card-link">
+            <div class="stat-card-pro">
+                <div class="stat-icon-pro indigo">
+                    <i class="bi bi-shield-check"></i>
                 </div>
-                <div class="p-3 rounded bg-secondary-subtle text-secondary fs-3">
-                    <i class="bi bi-clock-history"></i>
+                <div class="stat-info-pro">
+                    <div class="label">Total Actions</div>
+                    <div class="value">{{ number_format($stats['total_actions']) }}</div>
+                    <div class="stat-trend-pill primary">
+                        <i class="bi bi-archive"></i> All-Time Records
+                    </div>
                 </div>
             </div>
-        </div>
+        </a>
     </div>
 </div>
 
 <!-- Recent Actions + Guidelines -->
 <div class="row g-4">
+    <!-- Left Column: Recent Actions Table -->
     <div class="col-lg-8">
-        <div class="dg-card p-4 h-100">
-            <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="fw-bold text-dark mb-0">My Recent Actions</h5>
-                <a href="{{ route('moderator.history') }}" class="small text-primary text-decoration-none">View all history</a>
+        <div class="dg-card overflow-hidden h-100">
+            <div class="dash-card-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="dash-card-icon blue"><i class="bi bi-clock-history"></i></div>
+                    <h5 class="fw-bold mb-0" style="font-size: 15px; color: var(--admin-text-primary);">My Recent Actions</h5>
+                </div>
+                <a href="{{ route('moderator.history') }}" class="dash-card-link">
+                    <span>View all history</span> <i class="bi bi-arrow-right"></i>
+                </a>
             </div>
             @if($recentActions->isNotEmpty())
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle small mb-0">
-                        <thead class="table-light">
+                    <table class="table align-middle small mb-0">
+                        <thead>
                             <tr>
-                                <th>Action</th>
+                                <th class="ps-4">Action</th>
                                 <th>Target</th>
                                 <th>Reason</th>
                                 <th>Source</th>
-                                <th>Time</th>
+                                <th class="text-end pe-4">Time</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach($recentActions as $action)
                                 <tr>
-                                    <td>
+                                    <td class="ps-4">
                                         @php
-                                            $color = match($action->action_type) {
-                                                'remove_question','remove_answer' => 'danger',
-                                                'warn_user' => 'warning',
-                                                'suspend_user' => 'danger',
-                                                'dismiss_flag','dismiss_report' => 'secondary',
-                                                'escalate' => 'primary',
-                                                default => 'secondary'
+                                            $badgeClass = match($action->action_type) {
+                                                'remove_question', 'remove_answer' => 'bg-danger-subtle text-danger border-danger-subtle',
+                                                'warn_user'                        => 'bg-warning-subtle text-warning border-warning-subtle',
+                                                'suspend_user'                     => 'bg-danger-subtle text-danger border-danger-subtle',
+                                                'dismiss_flag', 'dismiss_report'   => 'bg-secondary-subtle text-secondary border-secondary-subtle',
+                                                'escalate'                         => 'bg-primary-subtle text-primary border-primary-subtle',
+                                                default                            => 'bg-secondary-subtle text-secondary border-secondary-subtle'
                                             };
                                         @endphp
-                                        <span class="badge bg-{{ $color }}-subtle text-{{ $color }} border border-{{ $color }}">
+                                        <span class="badge {{ $badgeClass }} border rounded-pill px-2.5 py-1 fw-semibold" style="font-size: 0.72rem;">
                                             {{ ucwords(str_replace('_', ' ', $action->action_type)) }}
                                         </span>
                                     </td>
-                                    <td>{{ ucfirst($action->target_type ?? '-') }} #{{ $action->target_id ?? '-' }}</td>
-                                    <td class="text-truncate text-secondary" style="max-width: 200px;">{{ $action->reason }}</td>
+                                    <td>
+                                        <span class="topic-pill">
+                                            {{ ucfirst($action->target_type ?? '-') }} #{{ $action->target_id ?? '-' }}
+                                        </span>
+                                    </td>
+                                    <td class="text-truncate" style="max-width: 220px; color: var(--admin-text-secondary);" title="{{ $action->reason }}">
+                                        {{ $action->reason }}
+                                    </td>
                                     <td>
                                         @if($action->ai_flag_source)
-                                            <span class="badge bg-primary-subtle text-primary border" style="font-size:0.7rem;"><i class="bi bi-robot me-1"></i>AI</span>
+                                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1" style="font-size: 0.7rem;">
+                                                <i class="bi bi-robot me-1"></i>AI
+                                            </span>
                                         @elseif($action->report_id)
-                                            <span class="badge bg-warning-subtle text-warning border" style="font-size:0.7rem;"><i class="bi bi-flag me-1"></i>Report</span>
+                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle rounded-pill px-2.5 py-1" style="font-size: 0.7rem;">
+                                                <i class="bi bi-flag me-1"></i>Report
+                                            </span>
                                         @else
-                                            <span class="badge bg-light text-secondary border" style="font-size:0.7rem;">Manual</span>
+                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill px-2.5 py-1" style="font-size: 0.7rem;">
+                                                Manual
+                                            </span>
                                         @endif
                                     </td>
-                                    <td class="text-muted">{{ $action->created_at->diffForHumans() }}</td>
+                                    <td class="text-end pe-4 text-muted text-nowrap">
+                                        <i class="bi bi-clock me-1"></i>{{ $action->created_at->diffForHumans() }}
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 </div>
             @else
-                <div class="text-center py-4 text-muted small">
-                    <i class="bi bi-shield-check text-success fs-3 d-block mb-1"></i>
+                <div class="text-center py-5 text-muted small">
+                    <i class="bi bi-shield-check text-success fs-2 d-block mb-2 opacity-50"></i>
                     No moderation actions taken yet.
                 </div>
             @endif
         </div>
     </div>
 
+    <!-- Right Column: Moderator Guidelines -->
     <div class="col-lg-4">
-        <div class="dg-card p-4 h-100">
-            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-info-circle text-primary me-2"></i> Moderator Guidelines</h5>
-            <div class="d-flex flex-column gap-2 small">
-                <div class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check2-circle text-success mt-1 flex-shrink-0"></i>
-                    <span class="text-secondary">Review AI flagged content fairly and impartially</span>
+        <div class="dg-card overflow-hidden h-100">
+            <div class="dash-card-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="dash-card-icon indigo"><i class="bi bi-shield-check"></i></div>
+                    <h5 class="fw-bold mb-0" style="font-size: 15px; color: var(--admin-text-primary);">Moderator Guidelines</h5>
                 </div>
-                <div class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check2-circle text-success mt-1 flex-shrink-0"></i>
-                    <span class="text-secondary">Always provide a clear reason when removing content</span>
-                </div>
-                <div class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check2-circle text-success mt-1 flex-shrink-0"></i>
-                    <span class="text-secondary">Warn users before suspending when possible</span>
-                </div>
-                <div class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check2-circle text-success mt-1 flex-shrink-0"></i>
-                    <span class="text-secondary">Dismiss AI flags that are clearly false positives</span>
-                </div>
-                <div class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check2-circle text-success mt-1 flex-shrink-0"></i>
-                    <span class="text-secondary">Escalate serious violations to the admin team</span>
-                </div>
-                <hr class="opacity-25 my-1">
-                <div class="d-flex align-items-start gap-2">
-                    <i class="bi bi-x-circle text-danger mt-1 flex-shrink-0"></i>
-                    <span class="text-secondary">You cannot permanently delete user accounts</span>
-                </div>
-                <div class="d-flex align-items-start gap-2">
-                    <i class="bi bi-x-circle text-danger mt-1 flex-shrink-0"></i>
-                    <span class="text-secondary">You cannot access analytics or system settings</span>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1 fw-semibold" style="font-size: 11px;">
+                    Policy
+                </span>
+            </div>
+            <div class="p-3 d-flex flex-column gap-2">
+                @php
+                    $guidelines = [
+                        'Review AI flagged content fairly and impartially',
+                        'Always provide a clear reason when removing content',
+                        'Warn users before suspending when possible',
+                        'Dismiss AI flags that are clearly false positives',
+                        'Escalate serious violations to the admin team',
+                    ];
+                    $restrictions = [
+                        'You cannot permanently delete user accounts',
+                        'You cannot access analytics or system settings',
+                    ];
+                @endphp
+
+                @foreach($guidelines as $rule)
+                    <div class="d-flex align-items-center gap-2.5 p-2 rounded-3" style="background: var(--admin-canvas-bg); border: 1px solid var(--admin-border);">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" style="width: 26px; height: 26px; background: rgba(22, 163, 74, 0.12); color: var(--admin-success); font-size: 13px;">
+                            <i class="bi bi-check2-circle"></i>
+                        </span>
+                        <span class="small fw-medium" style="color: var(--admin-text-secondary); line-height: 1.35;">{{ $rule }}</span>
+                    </div>
+                @endforeach
+
+                <div class="mt-1 pt-2" style="border-top: 1px dashed var(--admin-border);">
+                    <div class="text-uppercase fw-bold mb-2 px-1" style="font-size: 10.5px; letter-spacing: 0.6px; color: var(--admin-text-muted);">
+                        Scope Restrictions
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        @foreach($restrictions as $limit)
+                            <div class="d-flex align-items-center gap-2.5 p-2 rounded-3" style="background: rgba(220, 38, 38, 0.05); border: 1px solid rgba(220, 38, 38, 0.18);">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" style="width: 26px; height: 26px; background: rgba(220, 38, 38, 0.12); color: var(--admin-danger); font-size: 13px;">
+                                    <i class="bi bi-x-circle"></i>
+                                </span>
+                                <span class="small fw-medium" style="color: var(--admin-text-secondary); line-height: 1.35;">{{ $limit }}</span>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
             </div>
         </div>

@@ -24,12 +24,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Custom Design System -->
-    <link href="{{ asset('css/app.css') }}?v=5.3" rel="stylesheet">
-    <link href="{{ asset('css/admin.css') }}?v=4.3" rel="stylesheet">
+    <link href="{{ asset('css/app.css') }}?v=7.1" rel="stylesheet">
+    <link href="{{ asset('css/admin.css') }}?v=4.9" rel="stylesheet">
 
-    <!-- Prevent Flash of Uncollapsed Sidebar -->
+    <!-- Theme & Sidebar State Script (Prevent FOUC) -->
     <script>
         (function() {
+            try {
+                const theme = localStorage.getItem('discusshub_theme') || 'light';
+                document.documentElement.setAttribute('data-bs-theme', theme);
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {}
             if (localStorage.getItem('adminSidebarCollapsed') === '1') {
                 document.documentElement.classList.add('sidebar-collapsed');
             }
@@ -237,15 +242,21 @@
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item text-truncate" href="{{ route('admin.dashboard') }}">
+                        <a class="dropdown-item text-truncate {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
                             <span class="d-flex align-items-center text-truncate min-w-0"><i class="bi bi-speedometer2 me-2 text-primary flex-shrink-0"></i> <span class="text-truncate">Dashboard</span></span>
                         </a>
                     </li>
                     <li>
-                        <a class="dropdown-item text-truncate" href="{{ route('home') }}" target="_blank">
-                            <span class="d-flex align-items-center text-truncate min-w-0"><i class="bi bi-box-arrow-up-right me-2 text-secondary flex-shrink-0"></i> <span class="text-truncate">View Live Site</span></span>
+                        <a class="dropdown-item text-truncate" href="{{ route('moderator.dashboard') }}">
+                            <span class="d-flex align-items-center text-truncate min-w-0"><i class="bi bi-shield-shaded me-2 text-warning flex-shrink-0"></i> <span class="text-truncate">Moderator</span></span>
                         </a>
                     </li>
+                    <li>
+                        <a class="dropdown-item text-truncate" href="{{ route('home') }}" target="_blank">
+                            <span class="d-flex align-items-center text-truncate min-w-0"><i class="bi bi-box-arrow-up-right me-2 text-secondary flex-shrink-0"></i> <span class="text-truncate">Live Site</span></span>
+                        </a>
+                    </li>
+
                     <li><hr class="dropdown-divider my-1"></li>
                     <li>
                         <form action="{{ route('admin.logout') }}" method="POST">
@@ -263,30 +274,14 @@
     <!-- Main Content Grid -->
     <div class="app-main" id="appMain">
         <div class="app-content">
-            <!-- Global Alerts -->
-            @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show border d-flex align-items-center gap-2 mb-4 rounded-3 shadow-sm">
-                    <i class="bi bi-check-circle-fill fs-5 text-success"></i>
-                    <div class="fw-medium">{{ session('success') }}</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
-            @if(session('error'))
-                <div class="alert alert-danger alert-dismissible fade show border d-flex align-items-center gap-2 mb-4 rounded-3 shadow-sm">
-                    <i class="bi bi-exclamation-triangle-fill fs-5 text-danger"></i>
-                    <div class="fw-medium">{{ session('error') }}</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            @endif
-
             @yield('content')
         </div>
     </div>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/app.js') }}?v=1.3"></script>
+    <script src="{{ asset('js/app.js') }}?v=1.8"></script>
+    @include('layouts.partials.toasts')
 
     <!-- Admin Interactive Behaviors (Sidebar Collapse, Mobile Drawer) -->
     <script>

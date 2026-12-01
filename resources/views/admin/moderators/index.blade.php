@@ -207,64 +207,79 @@
         </div>
     </div>
 
-    <!-- Right: Appoint Moderator & Permissions Card -->
+    <!-- Right: Appoint Moderator & Role Capabilities -->
     <div class="col-lg-4">
-        <div class="dg-card p-4 sticky-top" style="top: 24px;">
-            <div class="d-flex align-items-center gap-2 mb-2">
-                <div class="dash-card-icon blue"><i class="bi bi-person-plus-fill"></i></div>
-                <h5 class="fw-bold mb-0" style="font-size: 15px; color: var(--admin-text-primary);">Appoint Moderator</h5>
-            </div>
-            <p class="text-secondary small mb-3">Promote trusted community members to help manage reports, flags, and questions.</p>
-
-            <a href="{{ route('admin.users.index') }}" class="btn btn-primary rounded-pill px-4 w-100 shadow-sm fw-semibold d-inline-flex align-items-center justify-content-center">
-                <i class="bi bi-people me-2"></i>
-                <span>Browse Users</span>
-            </a>
-
-            <hr class="my-3.5" style="border-color: var(--admin-border); opacity: 0.6;">
-
-            <!-- Role Permissions Checklist -->
-            <div class="d-flex align-items-center gap-2 mb-3">
-                <div class="dash-card-icon indigo" style="width: 28px; height: 28px; font-size: 13px; border-radius: 7px;">
-                    <i class="bi bi-shield-check"></i>
+        <!-- Appoint Moderator Card -->
+        <div class="dg-card overflow-hidden mb-4">
+            <div class="dash-card-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="dash-card-icon blue"><i class="bi bi-person-plus-fill"></i></div>
+                    <h5 class="fw-bold mb-0" style="font-size: 15px; color: var(--admin-text-primary);">Appoint Moderator</h5>
                 </div>
-                <h6 class="fw-bold mb-0" style="font-size: 13.5px; color: var(--admin-text-primary);">Role Capabilities</h6>
+            </div>
+            <div class="p-3 p-md-4">
+                <p class="small mb-3" style="color: var(--admin-text-secondary);">Promote trusted community members to help manage reports, flags, and questions.</p>
+
+                <a href="{{ route('admin.users.index') }}" class="btn btn-primary rounded-pill px-4 w-100 shadow-sm fw-semibold d-inline-flex align-items-center justify-content-center">
+                    <i class="bi bi-people me-2"></i>
+                    <span>Browse Users</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Role Capabilities Card (Matching Moderator Guidelines Architecture) -->
+        <div class="dg-card overflow-hidden">
+            <div class="dash-card-header">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="dash-card-icon indigo"><i class="bi bi-shield-check"></i></div>
+                    <h5 class="fw-bold mb-0" style="font-size: 15px; color: var(--admin-text-primary);">Role Capabilities</h5>
+                </div>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-2.5 py-1 fw-semibold" style="font-size: 11px;">
+                    Policy
+                </span>
             </div>
 
-            <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
-                <li class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-0.5"></i>
-                    <span>Review AI moderation & queue flags</span>
-                </li>
-                <li class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-0.5"></i>
-                    <span>Remove inappropriate questions & answers</span>
-                </li>
-                <li class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-0.5"></i>
-                    <span>Issue formal warnings to users</span>
-                </li>
-                <li class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-0.5"></i>
-                    <span>Temporarily suspend problematic users</span>
-                </li>
-                <li class="d-flex align-items-start gap-2">
-                    <i class="bi bi-check-circle-fill text-success flex-shrink-0 mt-0.5"></i>
-                    <span>Review and resolve community reports</span>
-                </li>
-                <li class="d-flex align-items-start gap-2 text-muted">
-                    <i class="bi bi-x-circle-fill text-danger flex-shrink-0 mt-0.5"></i>
-                    <span>Cannot permanently delete user accounts</span>
-                </li>
-                <li class="d-flex align-items-start gap-2 text-muted">
-                    <i class="bi bi-x-circle-fill text-danger flex-shrink-0 mt-0.5"></i>
-                    <span>Cannot access platform analytics</span>
-                </li>
-                <li class="d-flex align-items-start gap-2 text-muted">
-                    <i class="bi bi-x-circle-fill text-danger flex-shrink-0 mt-0.5"></i>
-                    <span>Cannot configure categories, tags, or badges</span>
-                </li>
-            </ul>
+            <div class="p-3 d-flex flex-column gap-2">
+                @php
+                    $capabilities = [
+                        'Review AI moderation & queue flags',
+                        'Remove inappropriate questions & answers',
+                        'Issue formal warnings to users',
+                        'Temporarily suspend problematic users',
+                        'Review and resolve community reports',
+                    ];
+                    $restrictions = [
+                        'Cannot permanently delete user accounts',
+                        'Cannot access platform analytics',
+                        'Cannot configure categories, tags, or badges',
+                    ];
+                @endphp
+
+                @foreach($capabilities as $item)
+                    <div class="d-flex align-items-center gap-2.5 p-2 rounded-3" style="background: var(--admin-canvas-bg); border: 1px solid var(--admin-border);">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" style="width: 26px; height: 26px; background: rgba(22, 163, 74, 0.12); color: var(--admin-success); font-size: 13px;">
+                            <i class="bi bi-check2-circle"></i>
+                        </span>
+                        <span class="small fw-medium" style="color: var(--admin-text-secondary); line-height: 1.35;">{{ $item }}</span>
+                    </div>
+                @endforeach
+
+                <div class="mt-1 pt-2" style="border-top: 1px dashed var(--admin-border);">
+                    <div class="text-uppercase fw-bold mb-2 px-1" style="font-size: 10.5px; letter-spacing: 0.6px; color: var(--admin-text-muted);">
+                        Scope Restrictions
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        @foreach($restrictions as $limit)
+                            <div class="d-flex align-items-center gap-2.5 p-2 rounded-3" style="background: rgba(220, 38, 38, 0.05); border: 1px solid rgba(220, 38, 38, 0.18);">
+                                <span class="d-inline-flex align-items-center justify-content-center rounded-2 flex-shrink-0" style="width: 26px; height: 26px; background: rgba(220, 38, 38, 0.12); color: var(--admin-danger); font-size: 13px;">
+                                    <i class="bi bi-x-circle"></i>
+                                </span>
+                                <span class="small fw-medium" style="color: var(--admin-text-secondary); line-height: 1.35;">{{ $limit }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>

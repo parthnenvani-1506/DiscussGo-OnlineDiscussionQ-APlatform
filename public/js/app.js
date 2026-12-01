@@ -768,9 +768,8 @@ function initTheme() {
     const themeToggleBtn = document.getElementById('theme-toggle-btn');
     const htmlElement = document.documentElement;
 
-    // Check saved preference or system preference
-    const savedTheme = localStorage.getItem('discusshub_theme') || 
-        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    // Check saved preference or default to clean light mode
+    const savedTheme = localStorage.getItem('discusshub_theme') || 'light';
 
     htmlElement.setAttribute('data-theme', savedTheme);
     htmlElement.setAttribute('data-bs-theme', savedTheme);
@@ -1088,9 +1087,9 @@ function initAISummarizer() {
 }
 
 /* ==========================================================================
-   6. Notification Toast Helper
+   6. Notification Toast Helper (MKS-1 Style)
    ========================================================================== */
-function showToast(message, type = 'info') {
+function showToast(message, type = 'success') {
     let container = document.getElementById('dg-toast-container');
     if (!container) {
         container = document.createElement('div');
@@ -1098,28 +1097,35 @@ function showToast(message, type = 'info') {
         document.body.appendChild(container);
     }
 
+    const normalizedType = type === 'error' ? 'danger' : (['success', 'danger', 'warning', 'info'].includes(type) ? type : 'success');
+
+    const svgMap = {
+        success: '<svg viewBox="0 0 24 24" class="dg-toast-svg" fill="none"><path d="M4.5 12.75l6 6 9-13.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        danger: '<svg viewBox="0 0 24 24" class="dg-toast-svg" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+        warning: '<svg viewBox="0 0 24 24" class="dg-toast-svg" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+        info: '<svg viewBox="0 0 24 24" class="dg-toast-svg" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'
+    };
+
     const toast = document.createElement('div');
-    toast.className = `dg-toast border-${type}`;
+    toast.className = `dg-toast is-${normalizedType}`;
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
 
-    let icon = 'bi-info-circle-fill text-primary';
-    if (type === 'success') icon = 'bi-check-circle-fill text-success';
-    if (type === 'warning') icon = 'bi-exclamation-triangle-fill text-warning';
-    if (type === 'danger') icon = 'bi-x-circle-fill text-danger';
+    toast.innerHTML = svgMap[normalizedType];
 
-    toast.innerHTML = `
-        <i class="bi ${icon} fs-5"></i>
-        <span>${message}</span>
-    `;
+    const msgEl = document.createElement('span');
+    msgEl.className = 'dg-toast-message';
+    msgEl.textContent = String(message);
+    toast.appendChild(msgEl);
 
     container.appendChild(toast);
 
     setTimeout(() => {
-        toast.style.transition = 'all 0.4s ease';
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(10px)';
-        setTimeout(() => toast.remove(), 400);
+        toast.classList.add('dg-toast-leaving');
+        setTimeout(() => toast.remove(), 220);
     }, 3500);
 }
+window.showToast = showToast;
 
 function initFlashAlerts() {
     const alerts = document.querySelectorAll('.alert-dismissible');

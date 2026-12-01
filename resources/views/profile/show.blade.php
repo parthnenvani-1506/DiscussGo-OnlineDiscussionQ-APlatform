@@ -473,10 +473,22 @@
                     @endif
                 </p>
 
-                <div class="user-role-pill">
-                    <i class="bi bi-award-fill"></i>
-                    <span>{{ ucfirst($user->level ?? 'newcomer') }}</span>
-                </div>
+                @if($user->role === 'admin')
+                    <div class="user-role-pill bg-danger text-white">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <span>Administrator</span>
+                    </div>
+                @elseif($user->role === 'moderator')
+                    <div class="user-role-pill bg-warning text-dark">
+                        <i class="bi bi-shield-shaded"></i>
+                        <span>Moderator</span>
+                    </div>
+                @else
+                    <div class="user-role-pill">
+                        <i class="bi bi-award-fill"></i>
+                        <span>{{ ucfirst($user->level ?? 'newcomer') }}</span>
+                    </div>
+                @endif
 
                 <svg class="user-hero-wave" viewBox="0 0 500 50" preserveAspectRatio="none">
                     <path d="M0,14 C130,26 330,28 500,12 L500,50 L0,50 Z" fill="currentColor"></path>
@@ -516,11 +528,6 @@
                     <a href="{{ route('profile.edit') }}" class="dg-btn-cta border-0 w-100 justify-content-center text-white text-decoration-none">
                         <i class="bi bi-pencil-square me-1"></i> Edit Profile &amp; Settings
                     </a>
-                    @if($user->role === 'moderator')
-                        <a href="{{ route('moderator.dashboard') }}" class="btn btn-warning rounded-pill fw-semibold w-100">
-                            <i class="bi bi-shield-shaded me-1"></i> Moderator Panel
-                        </a>
-                    @endif
                 @else
                     @auth
                         <button class="btn {{ auth()->user()->isFollowing($user) ? 'btn-outline-secondary' : 'btn-primary' }} rounded-pill fw-semibold w-100 py-2 btn-follow-toggle"

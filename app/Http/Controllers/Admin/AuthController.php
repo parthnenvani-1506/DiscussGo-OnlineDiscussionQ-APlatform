@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\AuditLog;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
@@ -50,6 +52,25 @@ class AuthController extends Controller
                 'admin_email' => $admin->email,
             ]);
 
+            // Sync with User model and log into web guard so live site has admin account active
+            $user = User::updateOrCreate(
+                ['email' => $admin->email],
+                [
+                    'user_name'         => $admin->username,
+                    'password'          => $admin->password,
+                    'role'              => 'admin',
+                    'level'             => 'mentor',
+                    'reputation'        => 10000,
+                    'bio'               => 'System Administrator & Lead Architect of DiscussHub.',
+                    'profile_image'     => 'default_profile.png',
+                    'email_verified_at' => now(),
+                ]
+            );
+            if ($user->role !== 'admin') {
+                $user->update(['role' => 'admin']);
+            }
+            Auth::login($user, true);
+
             AuditLog::create([
                 'admin_id' => $admin->id,
                 'action' => 'login',
@@ -76,6 +97,10 @@ class AuthController extends Controller
                 'action' => 'logout',
                 'details' => 'Admin logged out.',
             ]);
+        }
+
+        if (Auth::check() && Auth::user()->role === 'admin') {
+            Auth::logout();
         }
 
         session()->forget(['admin_id', 'admin_name', 'admin_email']);

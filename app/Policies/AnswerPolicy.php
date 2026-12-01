@@ -8,6 +8,17 @@ use App\Models\User;
 class AnswerPolicy
 {
     /**
+     * Perform pre-authorization checks.
+     */
+    public function before(User $user, string $ability): ?bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+        return null;
+    }
+
+    /**
      * Determine whether the user can update the answer.
      */
     public function update(User $user, Answer $answer): bool

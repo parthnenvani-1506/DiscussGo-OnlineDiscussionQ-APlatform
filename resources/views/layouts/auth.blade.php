@@ -13,8 +13,7 @@
         (function () {
             try {
                 var saved = localStorage.getItem('discusshub_theme');
-                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-                var theme = saved || (prefersDark ? 'dark' : 'light');
+                var theme = saved || 'light';
                 document.documentElement.setAttribute('data-theme', theme);
                 document.documentElement.setAttribute('data-bs-theme', theme);
             } catch (e) {}
@@ -34,7 +33,7 @@
     <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
 
     <!-- Custom Design System -->
-    <link href="{{ asset('css/app.css') }}?v=5.3" rel="stylesheet">
+    <link href="{{ asset('css/app.css') }}?v=7.1" rel="stylesheet">
 
     <style>
         /* ── SOPAN-INSPIRED DISCUSSHUB AUTH LAYOUT ── */
@@ -367,30 +366,6 @@
 <body class="sopan-auth-wrapper">
     @include('layouts.partials.preloader')
 
-    <!-- Global Alerts -->
-    <div style="width: 100%; max-width: @yield('auth_max_width', '440px'); position: relative; z-index: 1;">
-        @if(session('success'))
-            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3">
-                <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if(session('info'))
-            <div class="alert alert-info alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3">
-                <i class="bi bi-info-circle-fill me-2"></i>{{ session('info') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('error') }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        @endif
-    </div>
-
     <!-- Sopan-Style Auth Card -->
     <div class="sopan-auth-card">
         <div class="sopan-auth-header @yield('auth_header_class')">
@@ -412,7 +387,8 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/app.js') }}?v=1.2"></script>
+    <script src="{{ asset('js/app.js') }}?v=1.8"></script>
+    @include('layouts.partials.toasts')
 
     <script>
         // Unified Password Visibility Toggle for all Auth Forms
