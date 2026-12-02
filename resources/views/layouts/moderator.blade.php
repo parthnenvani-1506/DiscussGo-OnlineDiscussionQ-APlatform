@@ -18,13 +18,13 @@
     <!-- Favicon & Touch Icons -->
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
+    @include('layouts.partials.pwa-head')
 
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Custom Design System -->
-    <link href="{{ asset('css/app.css') }}?v=7.1" rel="stylesheet">
+    <link href="{{ asset('css/app.css') }}?v=7.2" rel="stylesheet">
     <link href="{{ asset('css/admin.css') }}?v=4.9" rel="stylesheet">
 
     <!-- Theme & Sidebar State Script (Prevent FOUC) -->
@@ -215,8 +215,9 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ asset('js/app.js') }}?v=2.0"></script>
+    <script src="{{ asset('js/app.js') }}?v=2.1"></script>
     @include('layouts.partials.toasts')
+    @include('layouts.partials.pwa')
 
     <!-- Moderator Interactive Behaviors (Sidebar Collapse, Mobile Drawer, Theme Sync) -->
     <script>

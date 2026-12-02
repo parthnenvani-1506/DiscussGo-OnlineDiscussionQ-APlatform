@@ -31,10 +31,10 @@
     <!-- Favicon & Touch Icons -->
     <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('favicon.png') }}">
+    @include('layouts.partials.pwa-head')
 
     <!-- Custom Design System -->
-    <link href="{{ asset('css/app.css') }}?v=7.1" rel="stylesheet">
+    <link href="{{ asset('css/app.css') }}?v=7.2" rel="stylesheet">
 
     @stack('styles')
 </head>
@@ -304,8 +304,9 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 
     <!-- App JavaScript -->
-    <script src="{{ asset('js/app.js') }}?v=2.0"></script>
+    <script src="{{ asset('js/app.js') }}?v=2.1"></script>
     @include('layouts.partials.toasts')
+    @include('layouts.partials.pwa')
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {

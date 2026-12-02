@@ -50,6 +50,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 13. Smart Sticky Sidebar (Natural Scroll & Bottom End-Lock Engine)
     initSmartStickySidebar();
+
+    // 14. Progressive Web App (PWA) Service Worker & Install Suggestion
+    initPwaInstallation();
 });
 
 /* ==========================================================================
@@ -1658,4 +1661,103 @@ function initSmartStickySidebar() {
     // Re-verify after font/image load
     window.addEventListener('load', updateStickyPositions, { once: true });
 }
+
+/* ==========================================================================
+   14. Progressive Web App (PWA) Install Lifecycle & Service Worker
+   ========================================================================== */
+let deferredPwaPrompt = null;
+
+function isPwaStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches ||
+           window.navigator.standalone === true ||
+           document.referrer.includes('android-app://');
+}
+
+function isIosDevice() {
+    const ua = window.navigator.userAgent.toLowerCase();
+    return /iphone|ipad|ipod/.test(ua) && !window.MSStream;
+}
+
+function initPwaInstallation() {
+    // Register Service Worker safely
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register(url('/sw.js')).catch(() => {});
+        }, { once: true });
+    }
+
+    if (isPwaStandalone()) {
+        hideAllPwaInstallPrompts();
+        return;
+    }
+
+    const banner = document.getElementById('pwaInstallToastBanner');
+    const dismissedAt = localStorage.getItem('discusshub_pwa_dismissed');
+    const cooldownPassed = !dismissedAt || (Date.now() - parseInt(dismissedAt, 10)) > 3 * 24 * 60 * 60 * 1000;
+
+    // Chromium / Android / Desktop beforeinstallprompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPwaPrompt = e;
+
+        if (cooldownPassed) {
+            setTimeout(() => {
+                if (banner && !isPwaStandalone()) banner.style.display = 'flex';
+            }, 1800);
+        }
+    });
+
+    // iOS Safari fallback suggestion
+    if (isIosDevice() && !isPwaStandalone() && cooldownPassed) {
+        setTimeout(() => {
+            if (banner && !isPwaStandalone()) banner.style.display = 'flex';
+        }, 2500);
+    }
+
+    window.addEventListener('appinstalled', () => {
+        hideAllPwaInstallPrompts();
+        deferredPwaPrompt = null;
+        if (typeof window.showToast === 'function') {
+            window.showToast('DiscussHub App installed successfully!', 'success');
+        }
+    });
+}
+
+window.triggerPwaInstall = function () {
+    if (deferredPwaPrompt) {
+        deferredPwaPrompt.prompt();
+        deferredPwaPrompt.userChoice.then((choiceResult) => {
+            if (choiceResult.outcome === 'accepted') {
+                hideAllPwaInstallPrompts();
+            }
+            deferredPwaPrompt = null;
+        });
+    } else if (isIosDevice()) {
+        const modalEl = document.getElementById('iosInstallModal');
+        if (modalEl && window.bootstrap) {
+            window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+    } else if (typeof window.showToast === 'function') {
+        window.showToast('To install, open your browser menu (⋮ or Share) and select "Install App" or "Add to Home Screen".', 'info');
+    }
+};
+
+window.dismissPwaBanner = function () {
+    const banner = document.getElementById('pwaInstallToastBanner');
+    if (banner) {
+        banner.style.transition = 'opacity 300ms ease, transform 300ms ease';
+        banner.style.opacity = '0';
+        banner.style.transform = 'translateY(24px) scale(0.96)';
+        setTimeout(() => {
+            banner.style.display = 'none';
+        }, 300);
+    }
+    localStorage.setItem('discusshub_pwa_dismissed', Date.now().toString());
+};
+
+function hideAllPwaInstallPrompts() {
+    const banner = document.getElementById('pwaInstallToastBanner');
+    if (banner) banner.style.display = 'none';
+}
+
 
