@@ -28,7 +28,7 @@ class TagSeeder extends Seeder
                     'name' => $tagName,
                     'slug' => Str::slug($tagName),
                     'description' => "Insightful discussions and perspectives tagged with #{$tagName}.",
-                    'usage_count' => rand(5, 38),
+                    'usage_count' => 0,
                 ]
             );
         }
